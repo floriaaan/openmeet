@@ -31,16 +31,6 @@ yarn-error.log*
 # vercel
 .vercel
 
-#firebase
-.firebase
-firestore.rules
-resources/firebase_admin.json
-
-# pwa cache
-**/public/workbox-*.js
-**/public/sw.js
-**/public/fallback-*.js
-
 # tests
 /test-results/
 /playwright-report/
