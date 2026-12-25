@@ -54,6 +54,8 @@ export async function createEvent(page: Page, group: string, name: string, days 
 
 /** Aucun défaut d'accessibilité grave ou critique. */
 export async function expectAccessible(page: Page) {
+  // Pendant une actualisation en direct, le titre de la page est remplacé : on attend le nouveau.
+  await expect(page).toHaveTitle(/./);
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   const serious = violations.filter(({ impact }) => impact === "serious" || impact === "critical");
   expect(serious.map((v) => `${v.id} : ${v.nodes.map((n) => n.html).join(" | ")}`)).toEqual([]);
