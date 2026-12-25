@@ -39,7 +39,7 @@ docker compose up -d --build
 ```sh
 yarn install
 node scripts/init-env.mjs
-docker compose -p openmeet-test -f docker-compose.yml -f docker-compose.test.yml up -d --wait db auth rest realtime storage gateway mailpit
+docker compose -p openmeet-test -f docker-compose.yml -f docker-compose.test.yml up -d --wait db auth rest realtime storage gateway meilisearch mailpit
 docker compose -p openmeet-test -f docker-compose.yml -f docker-compose.test.yml run --rm migrate
 yarn test                                         # rules and database rights
 yarn build && npx playwright test                 # in a browser, against the test database

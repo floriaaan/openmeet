@@ -30,6 +30,7 @@ services:
       CONTACT_EMAIL: ${CONTACT_EMAIL:-}
       TIME_ZONE: ${TIME_ZONE:-}
       NOMINATIM_URL: ${NOMINATIM_URL:-}
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:-}
@@ -208,6 +209,22 @@ services:
       timeout: 3s
       retries: 20
 
+  meilisearch:
+    <<: *defaults
+    image: getmeili/meilisearch:v1.60.2
+    mem_limit: 512m
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
+      MEILI_NO_ANALYTICS: "true"
+      MEILI_MAX_INDEXING_MEMORY: 192MiB
+    volumes: ["search-data:/meili_data"]
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:7700/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   # S'exécute à chaque démarrage puis s'arrête : met la base à jour.
   migrate:
     image: supabase/postgres:17.6.1.136
@@ -261,6 +278,7 @@ services:
     ports: ["127.0.0.1:8025:8025"]
 
 volumes:
+  search-data:
   db-data:
   db-config:
   storage-data:

@@ -156,3 +156,19 @@ export async function listParticipants(eventId: string, size = 48) {
 }
 
 export const siteTimeZone = () => env().TIME_ZONE;
+
+/** Relit des fiches trouvées par la recherche, dans le même ordre. Ce qui n'est pas visible disparaît. */
+function inOrder<T extends { id: string }>(ids: string[], rows: T[] | null): T[] {
+  const byId = new Map(rows?.map((row) => [row.id, row]));
+  return ids.map((id) => byId.get(id)).filter((row) => row !== undefined);
+}
+
+export async function getGroupsByIds(ids: string[]) {
+  if (ids.length === 0) return [];
+  return inOrder(ids, (await (await supabase()).from("groups").select(GROUP_CARD).in("id", ids)).data);
+}
+
+export async function getEventsByIds(ids: string[]) {
+  if (ids.length === 0) return [];
+  return inOrder(ids, (await (await supabase()).from("events").select(EVENT_CARD).in("id", ids)).data);
+}

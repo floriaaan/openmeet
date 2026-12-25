@@ -880,6 +880,15 @@ export type Database = {
         Args: { target_group: string; target_user: string }
         Returns: undefined
       }
+      search_changes: {
+        Args: { max_items: number }
+        Returns: {
+          doc: Json
+          item_id: string
+          kind: string
+          seq: number
+        }[]
+      }
       search_contacts: {
         Args: { search: string }
         Returns: {
@@ -887,6 +896,11 @@ export type Database = {
           full_name: string
           id: string
         }[]
+      }
+      search_done: { Args: { done: number[] }; Returns: undefined }
+      search_queue_everything: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       set_member_role: {
         Args: { new_role: string; target_group: string; target_user: string }

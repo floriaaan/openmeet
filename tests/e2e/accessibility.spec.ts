@@ -12,6 +12,7 @@ const PAGES = [
   "/event/all",
   "/event/create",
   "/chat",
+  "/search?q=zzzzzz",
   "/chat/new",
   "/blog",
   "/blog/first-release",

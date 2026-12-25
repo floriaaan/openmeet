@@ -19,7 +19,7 @@ export default async function HomePage() {
         <div className="flex flex-col gap-6 bg-group-fill p-6 text-white md:p-11 lg:min-h-[31rem]">
           <h1 className="title-1">{pages("home")}</h1>
           <p className="max-w-xl text-xl">{t("intro")}</p>
-          <form action={getPathname({ href: "/group/all", locale })} role="search" className="mt-auto flex flex-wrap items-end gap-3">
+          <form action={getPathname({ href: "/search", locale })} role="search" className="mt-auto flex flex-wrap items-end gap-3">
             <div className="flex-[1_1_16rem]">
               <label htmlFor="home-search" className="mb-1.5 block font-bold">
                 {t("searchLabel")}

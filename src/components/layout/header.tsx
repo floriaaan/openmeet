@@ -31,6 +31,10 @@ export async function Header() {
         </NavLink>
       </nav>
       <div className="ml-auto flex items-center gap-2">
+        <Link href="/search" className="inline-flex size-12 items-center justify-center hover:bg-panel">
+          <Icon name="search" />
+          <span className="sr-only">{t("search")}</span>
+        </Link>
         {viewer ? <AccountMenu viewer={viewer} /> : <ButtonLink href="/auth">{t("signIn")}</ButtonLink>}
       </div>
     </header>

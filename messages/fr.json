@@ -19,7 +19,8 @@
     "adminSettings": "Réglages",
     "adminThemes": "Thèmes",
     "notFound": "Cette page n'existe pas",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "search": "Rechercher"
   },
   "nav": {
     "main": "Menu principal",
@@ -349,5 +350,16 @@
     "message": "<b>{actor}</b> vous a écrit",
     "group_request": "<b>{actor}</b> demande à entrer dans <b>{target}</b>",
     "group_accepted": "Vous êtes maintenant membre de <b>{target}</b>"
+  },
+  "search": {
+    "placeholder": "Randonnée, lecture, Lyon…",
+    "label": "Que cherchez-vous ?",
+    "submit": "Rechercher",
+    "intro": "Tapez une activité, un nom ou une ville. Les petites fautes de frappe ne gênent pas.",
+    "groups": "Groupes",
+    "events": "Événements à venir",
+    "none": "Rien ne correspond à « {query} ».",
+    "noneText": "Essayez un mot plus court ou plus général.",
+    "unavailable": "La recherche ne répond pas. Les groupes et les événements restent accessibles par le menu."
   }
 }

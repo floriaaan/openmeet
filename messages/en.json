@@ -19,7 +19,8 @@
     "adminSettings": "Settings",
     "adminThemes": "Themes",
     "notFound": "This page does not exist",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "search": "Search"
   },
   "nav": {
     "main": "Main menu",
@@ -349,5 +350,16 @@
     "message": "<b>{actor}</b> wrote to you",
     "group_request": "<b>{actor}</b> asks to join <b>{target}</b>",
     "group_accepted": "You are now a member of <b>{target}</b>"
+  },
+  "search": {
+    "placeholder": "Hiking, reading, Lyon…",
+    "label": "What are you looking for?",
+    "submit": "Search",
+    "intro": "Type an activity, a name or a city. Small typing mistakes are fine.",
+    "groups": "Groups",
+    "events": "Coming up",
+    "none": "Nothing matches “{query}”.",
+    "noneText": "Try a shorter or more general word.",
+    "unavailable": "Search is not responding. Groups and events remain available from the menu."
   }
 }

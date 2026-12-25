@@ -8,5 +8,7 @@ services:
       GOTRUE_SMTP_HOST: mailpit
       GOTRUE_SMTP_PORT: 1025
       GOTRUE_RATE_LIMIT_EMAIL_SENT: 1000
+  meilisearch:
+    ports: ["127.0.0.1:7700:7700"]
   mailpit:
     profiles: !reset []

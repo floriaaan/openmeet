@@ -14,6 +14,8 @@ const schema = z.object({
   SMTP_FROM: z.string().default("no-reply@localhost"),
   CONTACT_EMAIL: z.string().default("contact@openmeet.dev"),
   TIME_ZONE: z.string().default("Europe/Paris"),
+  MEILI_URL: z.url().default("http://meilisearch:7700"),
+  MEILI_MASTER_KEY: z.string().min(16),
   NOMINATIM_URL: z.url().default("https://nominatim.openstreetmap.org"),
   OIDC_NAME: z.string().default("OpenID Connect"),
   OIDC_ISSUER: z.string().optional(),

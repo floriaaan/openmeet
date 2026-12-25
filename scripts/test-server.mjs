@@ -20,6 +20,7 @@ Object.assign(process.env, {
   SUPABASE_ANON_KEY: process.env.ANON_KEY,
   SUPABASE_SERVICE_ROLE_KEY: process.env.SERVICE_ROLE_KEY,
   SMTP_HOST: "mailpit",
+  MEILI_URL: "http://127.0.0.1:7700",
   NOMINATIM_URL: "http://127.0.0.1:3999",
 });
 

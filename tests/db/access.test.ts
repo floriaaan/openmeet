@@ -395,3 +395,13 @@ describe("liste des discussions", () => {
     expect(await denied(visitor.rpc("my_conversations"))).toBe(true);
   });
 });
+
+describe("file d'attente de la recherche", () => {
+  it("est réservée au serveur du site", async () => {
+    for (const client of [visitor, owner.client]) {
+      expect(await denied(client.rpc("search_changes", { max_items: 1 }))).toBe(true);
+      expect(await denied(client.rpc("search_done", { done: [1] }))).toBe(true);
+      expect(await denied(client.rpc("search_queue_everything"))).toBe(true);
+    }
+  });
+});
