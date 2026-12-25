@@ -238,6 +238,15 @@ describe("événements", () => {
     expect(await denied(visitor.from("events").select("*").eq("id", event.id))).toBe(true);
   });
 
+  it("un événement devenu privé ne garde que les inscrits du groupe", async () => {
+    const group = await ok(owner.client.from("groups").insert({ name: "Fermeture" }).select("id, slug").single());
+    const event = await ok(owner.client.from("events").insert({ group_id: group.id, name: "Avant", starts_at: soon() }).select("id").single());
+    await ok(member.client.rpc("join_group", { group_slug: group.slug }));
+    for (const { client } of [member, outsider]) expect((await client.from("event_participants").insert({ event_id: event.id })).error).toBeNull();
+    await ok(owner.client.from("groups").update({ is_private: true }).eq("id", group.id).select());
+    expect(await ok(service.from("event_participants").select("user_id").eq("event_id", event.id).neq("user_id", owner.id))).toEqual([{ user_id: member.id }]);
+  });
+
   it("un événement créé pendant que le groupe devient privé est privé lui aussi", async () => {
     const group = await ok(owner.client.from("groups").insert({ name: "Course" }).select("id").single());
     await Promise.all([
@@ -382,8 +391,11 @@ describe("discussion", () => {
     const left = () => ok(service.from("messages").select("id").eq("conversation_id", id));
     await friend.client.rpc("leave_conversation", { target_conversation: id });
     expect(await left()).toHaveLength(2);
+    const waiting = () => ok(service.from("notifications").select("id").eq("conversation_id", id));
+    expect(await waiting()).toHaveLength(1);
     await member.client.rpc("leave_conversation", { target_conversation: id });
     expect(await left()).toEqual([]);
+    expect(await waiting()).toEqual([]);
   });
 
   it("trop de messages d'un coup sont refusés", async () => {
