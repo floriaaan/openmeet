@@ -110,6 +110,17 @@ describe("admins", () => {
     expect(log).toMatchObject([{ actor_id: admin.id, action: "update", target_table: "events" }]);
   });
 
+  it("participer comme tout le monde ne remplit pas le journal", async () => {
+    await ok(admin.client.rpc("join_group", { group_slug: publicGroup.slug }));
+    const count = async () =>
+      (await ok(service.from("audit_log").select("id").eq("actor_id", admin.id).in("target_id", [publicGroup.id, publicEvent.id]))).length;
+    const before = await count();
+    expect((await admin.client.from("event_participants").insert({ event_id: publicEvent.id })).error).toBeNull();
+    await ok(admin.client.from("event_participants").delete().eq("event_id", publicEvent.id).eq("user_id", admin.id).select());
+    expect((await admin.client.rpc("leave_group", { target_group: publicGroup.id })).error).toBeNull();
+    expect(await count()).toBe(before);
+  });
+
   it("les chiffres viennent de la base", async () => {
     const stats = (await ok(admin.client.rpc("admin_stats"))) as { users: number; signups_by_week: unknown[] };
     expect(stats.users).toBeGreaterThanOrEqual(4);
@@ -182,6 +193,25 @@ describe("groupes", () => {
     expect((await outsider.client.rpc("accept_invite", { token })).error?.code).toBe("PT404");
   });
 
+  it("retirer quelqu'un, ou annuler les liens, ferme les invitations", async () => {
+    const [guest, second] = await Promise.all([createUser("Gil Retiré"), createUser("Sam Second")]);
+    const invite = () => ok(owner.client.rpc("create_invite", { target_group: privateGroup.id }));
+    const token = await invite();
+    await ok(guest.client.rpc("accept_invite", { token }));
+    // Un organisateur rétrogradé, puis parti, ne laisse aucun lien actif.
+    const role = (new_role: string) => owner.client.rpc("set_member_role", { target_group: privateGroup.id, target_user: guest.id, new_role });
+    expect((await role("organizer")).error).toBeNull();
+    const own = await ok(guest.client.rpc("create_invite", { target_group: privateGroup.id }));
+    expect((await role("member")).error).toBeNull();
+    expect((await second.client.rpc("accept_invite", { token: own })).error?.code).toBe("PT404");
+    expect((await owner.client.rpc("remove_member", { target_group: privateGroup.id, target_user: guest.id })).error).toBeNull();
+    expect((await guest.client.rpc("accept_invite", { token })).error?.code).toBe("PT404");
+    const other = await invite();
+    expect((await member.client.rpc("revoke_invites", { target_group: privateGroup.id })).error?.code).toBe("PT403");
+    expect((await owner.client.rpc("revoke_invites", { target_group: privateGroup.id })).error).toBeNull();
+    expect((await second.client.rpc("accept_invite", { token: other })).error?.code).toBe("PT404");
+  });
+
   it("personne n'écrit directement dans la liste des membres", async () => {
     expect((await outsider.client.from("group_members").insert({ group_id: privateGroup.id, user_id: outsider.id })).error).not.toBeNull();
     expect((await member.client.from("group_members").update({ role: "organizer" }).eq("user_id", member.id)).error).not.toBeNull();
@@ -206,6 +236,16 @@ describe("événements", () => {
     const event = await ok(owner.client.from("events").insert({ group_id: group.id, name: "Avant", starts_at: soon() }).select("id").single());
     await ok(owner.client.from("groups").update({ is_private: true }).eq("id", group.id).select());
     expect(await denied(visitor.from("events").select("*").eq("id", event.id))).toBe(true);
+  });
+
+  it("un événement créé pendant que le groupe devient privé est privé lui aussi", async () => {
+    const group = await ok(owner.client.from("groups").insert({ name: "Course" }).select("id").single());
+    await Promise.all([
+      ...Array.from({ length: 6 }, (_, n) =>
+        ok(owner.client.from("events").insert({ group_id: group.id, name: `Pendant ${n}`, starts_at: soon() }).select("id"))),
+      ok(owner.client.from("groups").update({ is_private: true }).eq("id", group.id).select()),
+    ]);
+    expect(await ok(service.from("events").select("id").eq("group_id", group.id).eq("is_private", false))).toEqual([]);
   });
 
   it("un événement privé n'est lu que par les membres du groupe", async () => {
@@ -329,6 +369,21 @@ describe("discussion", () => {
       { message_excerpt: "Bonjour", reported_user_id: owner.id },
     ]);
     for (const { client } of [owner, member]) expect(await denied(client.from("reports").select("*"))).toBe(true);
+  });
+
+  it("sans groupe commun, on n'écrit plus ; une discussion vide est effacée", async () => {
+    const friend = await createUser("Zoé Partie");
+    await ok(friend.client.rpc("join_group", { group_slug: publicGroup.slug }));
+    const id = await ok(friend.client.rpc("start_conversation", { member_ids: [member.id], first_message: "Salut" }));
+    const write = () => friend.client.from("messages").insert({ conversation_id: id, content: "encore" });
+    expect((await write()).error).toBeNull();
+    await friend.client.rpc("leave_group", { target_group: publicGroup.id });
+    expect((await write()).error?.code).toBe("42501");
+    const left = () => ok(service.from("messages").select("id").eq("conversation_id", id));
+    await friend.client.rpc("leave_conversation", { target_conversation: id });
+    expect(await left()).toHaveLength(2);
+    await member.client.rpc("leave_conversation", { target_conversation: id });
+    expect(await left()).toEqual([]);
   });
 
   it("trop de messages d'un coup sont refusés", async () => {

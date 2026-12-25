@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { acceptMember, createInvite, deleteGroup, removeMember, setMemberRole, updateGroup } from "@/app/actions/groups";
+import { acceptMember, createInvite, deleteGroup, removeMember, revokeInvites, setMemberRole, updateGroup } from "@/app/actions/groups";
 import { GroupForm } from "@/components/groups/group-form";
 import { PageShell } from "@/components/page-shell";
 import { PersonLink } from "@/components/people";
@@ -59,6 +59,9 @@ export default async function GroupSettingsPage({ params }: { params: Promise<{ 
                 <p className="mb-4">{t("inviteText")}</p>
                 <ActionForm action={createInvite.bind(null, group.id)} className="flex flex-col items-start gap-4 break-all">
                   <SubmitButton tone="outline">{t("inviteCreate")}</SubmitButton>
+                </ActionForm>
+                <ActionForm action={revokeInvites.bind(null, group.id)} className="mt-4 flex flex-col items-start gap-4">
+                  <SubmitButton tone="outline">{t("inviteRevoke")}</SubmitButton>
                 </ActionForm>
               </section>
               <section>

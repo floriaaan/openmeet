@@ -84,6 +84,10 @@ test("groupe privé : invisible, puis ouvert par demande acceptée ou par invita
   await expect(owner.getByText("Gil Invité")).toHaveCount(0);
   await guest.goto(url);
   await expect(guest.getByText("This group is private")).toBeVisible();
+  // Le lien gardé de côté ne le fait pas revenir.
+  await guest.goto(invite);
+  await guest.getByRole("button", { name: "Join the group" }).click();
+  await expect(guest.getByText("This link has expired")).toBeVisible();
 });
 
 test("événement : création complète, participation, modification, suppression", async ({ page, signedUp }) => {

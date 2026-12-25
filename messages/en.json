@@ -253,7 +253,9 @@
     "inviteTitle": "You are invited to join a group",
     "inviteAccept": "Join the group",
     "deleteTitle": "Delete the group",
-    "deleteText": "The group, its events and its member list are erased for good."
+    "deleteText": "The group, its events and its member list are erased for good.",
+    "inviteRevoke": "Cancel all links",
+    "inviteRevoked": "The links no longer work."
   },
   "event": {
     "participants": "{count, plural, =0 {No one yet} one {# participant} other {# participants}}",

@@ -65,6 +65,11 @@ export async function createInvite(groupId: string): Promise<FormState> {
   return { ok: `${t("inviteReady")} ${env().SITE_URL}/group/invite/${data}` };
 }
 
+export async function revokeInvites(groupId: string): Promise<FormState> {
+  const ok = (await getTranslations("group"))("inviteRevoked");
+  return finish((await supabase()).rpc("revoke_invites", { target_group: groupId }), ok);
+}
+
 export async function acceptInvite(token: string): Promise<FormState> {
   const { data, error } = await (await supabase()).rpc("accept_invite", { token });
   if (error) return { error: error.code === "PT404" ? (await getTranslations("errors"))("linkExpired") : await explain(error) };

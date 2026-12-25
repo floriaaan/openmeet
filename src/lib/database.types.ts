@@ -902,6 +902,7 @@ export type Database = {
         Args: { target_group: string; target_user: string }
         Returns: undefined
       }
+      revoke_invites: { Args: { target_group: string }; Returns: undefined }
       search_changes: {
         Args: { max_items: number }
         Returns: {
