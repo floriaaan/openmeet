@@ -61,3 +61,17 @@ export const eventSchema = z
 
 export const REPORT_REASONS = ["spam", "harassment", "inappropriate", "fraud", "other"] as const;
 export const reportSchema = z.object({ reason: z.enum(REPORT_REASONS, "required"), details: text(2000) });
+
+export const profileSchema = z.object({ full_name: fullName, bio: text(500) });
+export const phoneSchema = z.object({
+  phone: z.string().trim().regex(/^(\+?[0-9 ().-]{6,25})?$/, "phone").transform((value) => value || null),
+});
+const current_password = z.string().max(200, "required").default("");
+export const emailChangeSchema = z.object({ email, current_password });
+export const passwordChangeSchema = z.object({ password, current_password });
+export const adminEmailSchema = z.object({ email });
+export const alertSchema = z.object({
+  title: z.string().trim().min(1, "required").max(120, "tooLong"),
+  body: text(500),
+  level: z.enum(["info", "warning"], "required"),
+});

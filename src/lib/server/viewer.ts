@@ -1,6 +1,7 @@
 import "server-only";
 import { getLocale } from "next-intl/server";
 import { cookies, headers } from "next/headers";
+import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getPathname, redirect } from "@/i18n/navigation";
 import { supabase } from "./supabase";
@@ -24,4 +25,11 @@ export async function requireViewer(): Promise<Viewer> {
   const [locale, store] = await Promise.all([getLocale(), headers()]);
   const next = store.get("x-path") ?? getPathname({ href: "/", locale });
   return redirect({ href: { pathname: "/auth", query: { next } }, locale });
+}
+
+/** Pour l'espace admin : une personne qui n'est pas admin ne sait pas que la page existe. */
+export async function requireAdmin(): Promise<Viewer> {
+  const viewer = await requireViewer();
+  if (!viewer.isAdmin) notFound();
+  return viewer;
 }

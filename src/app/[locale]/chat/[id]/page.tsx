@@ -18,7 +18,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
   const conversations = await myConversations();
   const conversation = conversations.find((item) => item.id === id);
   if (!conversation) notFound();
-  const [t, messages, locale] = await Promise.all([getTranslations("chat"), listMessages(id), getLocale()]);
+  const [t, report, messages, locale] = await Promise.all([getTranslations("chat"), getTranslations("report"), listMessages(id), getLocale()]);
   const title = conversation.members.map(({ full_name }) => full_name).join(", ") || t("alone");
   return (
     <div className={chatFrame}>
@@ -53,6 +53,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
           names={Object.fromEntries(conversation.members.map((person) => [person.id, person.full_name]))}
           labels={{
             message: t("message"), send: t("send"), older: t("older"), delete: t("delete"), deleted: t("deleted"), offline: t("offline"),
+            report: report("open"),
           }}
         />
       </section>

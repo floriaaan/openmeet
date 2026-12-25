@@ -37,6 +37,12 @@ test("deux personnes d'un même groupe se parlent en direct", async ({ signedUp 
   await olga.getByRole("button", { name: "Delete my message" }).last().click();
   await expect(marc.getByRole("log")).not.toContainText("Oui !");
 
+  // Seul le message signalé sera lisible par un admin.
+  await marc.getByRole("link", { name: "Report" }).first().click();
+  await expect(marc.getByText("Salut Marc !")).toBeVisible();
+  await marc.getByRole("button", { name: "Send the report" }).click();
+  await expect(marc.getByText("An administrator will look at it.")).toBeVisible();
+
   // Une personne extérieure ne peut pas ouvrir la discussion, même avec son adresse.
   const url = new URL(olga.url()).pathname;
   expect((await zoe.goto(url))?.status()).toBe(404);

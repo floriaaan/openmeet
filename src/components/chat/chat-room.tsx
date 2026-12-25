@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { deleteMessage, markConversationRead, sendMessage } from "@/app/actions/chat";
 import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 import { listen } from "@/lib/realtime";
 import type { Message } from "@/lib/server/chat";
 
-type Labels = Record<"message" | "send" | "older" | "delete" | "deleted" | "offline", string>;
+type Labels = Record<"message" | "send" | "older" | "delete" | "deleted" | "offline" | "report", string>;
 type Props = {
   viewer: string;
   conversation: string;
@@ -112,6 +113,11 @@ export function ChatRoom({ viewer, conversation, initial, pageSize, names, label
                   <button type="button" onClick={() => remove(message.id)} className="min-h-6 underline underline-offset-2">
                     {labels.delete}
                   </button>
+                )}
+                {!mine && message.sender_id && (
+                  <Link href={`/chat/${conversation}/report/${message.id}`} prefetch={false} className="min-h-6 underline underline-offset-2">
+                    {labels.report}
+                  </Link>
                 )}
               </p>
             </div>

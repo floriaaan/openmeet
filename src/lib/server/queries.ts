@@ -172,3 +172,24 @@ export async function getEventsByIds(ids: string[]) {
   if (ids.length === 0) return [];
   return inOrder(ids, (await (await supabase()).from("events").select(EVENT_CARD).in("id", ids)).data);
 }
+
+export const getProfile = cache(async (id: string) => {
+  const { data } = await (await supabase()).from("profiles").select(`${PERSON}, bio, created_at`).eq("id", id).maybeSingle();
+  return data;
+});
+
+/** Agenda personnel : participations à venir, puis favoris. */
+export async function myAgenda(userId: string) {
+  const db = await supabase();
+  const [going, events, groups] = await Promise.all([
+    db.from("event_participants").select(`event:events!inner(${EVENT_CARD})`).eq("user_id", userId)
+      .gte("event.starts_at", new Date().toISOString()).limit(200),
+    db.from("favorite_events").select(`event:events!inner(${EVENT_CARD})`).order("created_at", { ascending: false }).limit(50),
+    db.from("favorite_groups").select(`group:groups!inner(${GROUP_CARD})`).order("created_at", { ascending: false }).limit(50),
+  ]);
+  return {
+    going: (going.data ?? []).map(({ event }) => event).sort((a, b) => a.starts_at.localeCompare(b.starts_at)),
+    events: (events.data ?? []).map(({ event }) => event),
+    groups: (groups.data ?? []).map(({ group }) => group),
+  };
+}

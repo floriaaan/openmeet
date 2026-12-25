@@ -70,6 +70,9 @@ async function AccountMenu({ viewer }: { viewer: Viewer }) {
       </button>
       <div id="account-menu" popover="auto" className="menu-panel">
         <p className="border-b-2 border-line px-4 py-3 font-extrabold">{viewer.name}</p>
+        <Link href="/agenda" className={menuItem}>
+          {t("agenda")}
+        </Link>
         <Link href="/profile/settings" className={menuItem}>
           {t("profile")}
         </Link>

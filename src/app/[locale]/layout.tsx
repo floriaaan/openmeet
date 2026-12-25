@@ -5,6 +5,7 @@ import localFont from "next/font/local";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { Alerts } from "@/components/layout/alerts";
 import { Footer } from "@/components/layout/footer";
 import { Header, TabBar } from "@/components/layout/header";
 import { routing } from "@/i18n/routing";
@@ -52,6 +53,7 @@ export default async function LocaleLayout({ children, params }: Props) {
           {t("skip")}
         </a>
         <NextIntlClientProvider messages={null}>
+          <Alerts />
           <Header />
           <main id="main" tabIndex={-1} className="flex-1 pb-16 outline-none">
             {children}

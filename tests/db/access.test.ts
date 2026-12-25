@@ -405,3 +405,31 @@ describe("file d'attente de la recherche", () => {
     }
   });
 });
+
+describe("fonctions d'administration", () => {
+  it("refusent toute personne qui n'est pas admin", async () => {
+    for (const { rpc } of [visitor, member.client].map((client) => ({ rpc: client.rpc.bind(client) }))) {
+      expect(await denied(rpc("admin_reports"))).toBe(true);
+      expect(await denied(rpc("admin_open_report", { report: 1 }))).toBe(true);
+      expect((await rpc("admin_add", { email: member.email })).error).not.toBeNull();
+      expect((await rpc("admin_remove", { target: admin.id })).error).not.toBeNull();
+      expect((await rpc("admin_delete_user", { target: owner.id })).error).not.toBeNull();
+    }
+    expect((await service.from("app_admins").select().eq("user_id", member.id)).data).toEqual([]);
+    expect((await service.from("profiles").select("id").eq("id", owner.id)).data).toHaveLength(1);
+  });
+
+  it("nomment, retirent et effacent, avec une trace", async () => {
+    const [second, target] = await Promise.all([createUser("Ève"), createUser("Spam")]);
+    expect((await admin.client.rpc("admin_add", { email: second.email.toUpperCase() })).error).toBeNull();
+    expect(await ok(second.client.from("app_admins").select("user_id").eq("user_id", second.id))).toHaveLength(1);
+    // Un admin ne peut pas effacer un autre admin d'un seul geste.
+    expect((await admin.client.rpc("admin_delete_user", { target: second.id })).error).not.toBeNull();
+    expect((await admin.client.rpc("admin_remove", { target: second.id })).error).toBeNull();
+    expect(await denied(second.client.rpc("admin_reports"))).toBe(true);
+    expect((await admin.client.rpc("admin_delete_user", { target: target.id })).error).toBeNull();
+    expect((await service.from("profiles").select("id").eq("id", target.id)).data).toEqual([]);
+    const trace = await ok(service.from("audit_log").select("action").eq("actor_id", admin.id).in("target_id", [second.id, target.id]).order("id"));
+    expect(trace.map(({ action }) => action)).toEqual(["add", "remove", "delete"]);
+  });
+});

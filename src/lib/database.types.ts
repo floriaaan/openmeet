@@ -782,7 +782,29 @@ export type Database = {
         Args: { target_conversation: string; target_user: string }
         Returns: undefined
       }
+      admin_add: { Args: { email: string }; Returns: undefined }
+      admin_delete_user: { Args: { target: string }; Returns: undefined }
       admin_open_group: { Args: { target_group: string }; Returns: string }
+      admin_open_report: { Args: { report: number }; Returns: string }
+      admin_remove: { Args: { target: string }; Returns: undefined }
+      admin_reports: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          details: string
+          id: number
+          is_private: boolean
+          kind: string
+          message_excerpt: string
+          person_id: string
+          person_name: string
+          reason: string
+          reporter_name: string
+          resolved_at: string
+          target_name: string
+          target_slug: string
+        }[]
+      }
       admin_resolve_report: { Args: { report: number }; Returns: undefined }
       admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       create_invite: { Args: { target_group: string }; Returns: string }
