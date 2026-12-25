@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import Markdown from "react-markdown";
 import { PageShell } from "@/components/page-shell";
 import { Prose } from "@/components/prose";
+import { env } from "@/lib/server/env";
 
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getTranslations("pages"))("privacy") });
 
@@ -14,7 +15,7 @@ export default async function PrivacyPage() {
   return (
     <PageShell narrow title={t("privacy")}>
       <Prose>
-        <Markdown>{text.replaceAll("{contact}", process.env.CONTACT_EMAIL || "contact@openmeet.dev")}</Markdown>
+        <Markdown>{text.replaceAll("{contact}", env().CONTACT_EMAIL)}</Markdown>
       </Prose>
     </PageShell>
   );

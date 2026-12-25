@@ -1,10 +1,13 @@
+"use client";
+
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { useFieldState } from "./action-form";
 
 const controlClass =
   "w-full border-2 border-field bg-page px-3.5 py-2.5 text-lg text-ink placeholder:text-muted aria-invalid:border-danger";
 
-type Common = { label: ReactNode; hint?: ReactNode; error?: string; className?: string };
+type Common = { label: ReactNode; hint?: ReactNode; className?: string };
 
 function Frame({
   id,
@@ -13,7 +16,7 @@ function Frame({
   error,
   className,
   children,
-}: Common & { id: string; children: ReactNode }) {
+}: Common & { id: string; error?: string; children: ReactNode }) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       <label htmlFor={id} className="font-bold">
@@ -39,29 +42,32 @@ const describe = (id: string, hint: ReactNode, error?: string) => ({
   "aria-invalid": error ? true : undefined,
 });
 
-export function TextField({ label, hint, error, className, ...props }: Common & ComponentProps<"input">) {
+export function TextField({ label, hint, className, defaultValue, ...props }: Common & ComponentProps<"input">) {
   const id = useId();
+  const { error, value } = useFieldState(props.name, defaultValue);
   return (
     <Frame {...{ id, label, hint, error, className }}>
-      <input id={id} className={cn(controlClass, "min-h-12")} {...describe(id, hint, error)} {...props} />
+      <input id={id} className={cn(controlClass, "min-h-12")} {...describe(id, hint, error)} defaultValue={value} {...props} />
     </Frame>
   );
 }
 
-export function TextArea({ label, hint, error, className, ...props }: Common & ComponentProps<"textarea">) {
+export function TextArea({ label, hint, className, defaultValue, ...props }: Common & ComponentProps<"textarea">) {
   const id = useId();
+  const { error, value } = useFieldState(props.name, defaultValue);
   return (
     <Frame {...{ id, label, hint, error, className }}>
-      <textarea id={id} rows={6} className={controlClass} {...describe(id, hint, error)} {...props} />
+      <textarea id={id} rows={6} className={controlClass} {...describe(id, hint, error)} defaultValue={value} {...props} />
     </Frame>
   );
 }
 
-export function SelectField({ label, hint, error, className, ...props }: Common & ComponentProps<"select">) {
+export function SelectField({ label, hint, className, defaultValue, ...props }: Common & ComponentProps<"select">) {
   const id = useId();
+  const { error, value } = useFieldState(props.name, defaultValue);
   return (
     <Frame {...{ id, label, hint, error, className }}>
-      <select id={id} className={cn(controlClass, "min-h-12")} {...describe(id, hint, error)} {...props} />
+      <select key={String(value)} id={id} className={cn(controlClass, "min-h-12")} {...describe(id, hint, error)} defaultValue={value} {...props} />
     </Frame>
   );
 }

@@ -1,6 +1,10 @@
 import { getTranslations } from "next-intl/server";
-import { ButtonLink } from "@/components/ui/button";
+import { signOut } from "@/app/actions/auth";
+import { Avatar } from "@/components/ui/avatar";
+import { buttonClass, ButtonLink } from "@/components/ui/button";
 import { Icon, type IconName } from "@/components/ui/icon";
+import { Link } from "@/i18n/navigation";
+import { getViewer, type Viewer } from "@/lib/server/viewer";
 import { Logo } from "./logo";
 import { NavLink } from "./nav-link";
 
@@ -11,7 +15,7 @@ const SECTIONS = [
 ] as const satisfies { key: string; href: string; section: string; icon: IconName }[];
 
 export async function Header() {
-  const t = await getTranslations("nav");
+  const [t, viewer] = await Promise.all([getTranslations("nav"), getViewer()]);
   return (
     <header className="page-width flex items-center gap-x-8 py-3">
       <Logo />
@@ -26,9 +30,53 @@ export async function Header() {
         </NavLink>
       </nav>
       <div className="ml-auto flex items-center gap-2">
-        <ButtonLink href="/auth">{t("signIn")}</ButtonLink>
+        {viewer ? <AccountMenu viewer={viewer} /> : <ButtonLink href="/auth">{t("signIn")}</ButtonLink>}
       </div>
     </header>
+  );
+}
+
+const menuItem = "flex min-h-12 w-full items-center px-4 text-left font-semibold hover:bg-panel";
+
+async function AccountMenu({ viewer }: { viewer: Viewer }) {
+  const t = await getTranslations("nav");
+  return (
+    <>
+      <button type="button" popoverTarget="create-menu" className={buttonClass("solid", "max-sm:hidden")}>
+        <Icon name="plus" size={20} />
+        {t("create")}
+      </button>
+      <div id="create-menu" popover="auto" className="menu-panel">
+        <Link href="/group/create" className={menuItem}>
+          {t("createGroup")}
+        </Link>
+        <Link href="/event/create" className={menuItem}>
+          {t("createEvent")}
+        </Link>
+      </div>
+      <button type="button" popoverTarget="account-menu" aria-label={t("account")} className="p-1">
+        <Avatar name={viewer.name} path={viewer.avatar} />
+      </button>
+      <div id="account-menu" popover="auto" className="menu-panel">
+        <p className="border-b-2 border-line px-4 py-3 font-extrabold">{viewer.name}</p>
+        <Link href="/profile/settings" className={menuItem}>
+          {t("profile")}
+        </Link>
+        <Link href="/group/settings" className={menuItem}>
+          {t("myGroups")}
+        </Link>
+        {viewer.isAdmin && (
+          <Link href="/admin" className={menuItem}>
+            {t("admin")}
+          </Link>
+        )}
+        <form action={signOut}>
+          <button type="submit" className={`${menuItem} border-t-2 border-line`}>
+            {t("signOut")}
+          </button>
+        </form>
+      </div>
+    </>
   );
 }
 

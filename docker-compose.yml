@@ -2,12 +2,15 @@
 # Services en option : --profile studio (gestion de la base), --profile dev (faux serveur d'e-mails).
 name: openmeet
 
-x-defaults: &defaults
+x-base: &base
   restart: unless-stopped
-  security_opt: ["no-new-privileges:true"]
   logging:
     driver: json-file
     options: { max-size: 10m, max-file: "3" }
+
+x-defaults: &defaults
+  <<: *base
+  security_opt: ["no-new-privileges:true"]
 
 services:
   app:
@@ -24,13 +27,25 @@ services:
       SUPABASE_ANON_KEY: ${ANON_KEY}
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       APP_SECRET: ${APP_SECRET}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      OIDC_NAME: ${OIDC_NAME:-}
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
 
   gateway:
     <<: *defaults
     image: caddy:2-alpine
     mem_limit: 128m
     ports: ["${HTTP_PORT:-127.0.0.1:8080}:8080"]
-    volumes: ["./docker/gateway/Caddyfile:/etc/caddy/Caddyfile:ro"]
+    volumes:
+      - ./docker/gateway/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./docker/emails:/srv/emails:ro
     healthcheck:
       test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8000/health"]
       interval: 5s
@@ -38,10 +53,9 @@ services:
       retries: 10
 
   db:
-    <<: *defaults
+    # Sans « no-new-privileges » : l'image change d'utilisateur au démarrage avec sudo.
+    <<: *base
     image: supabase/postgres:17.6.1.136
-    # L'image change d'utilisateur au démarrage avec sudo.
-    security_opt: []
     mem_limit: 1g
     command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=fatal"]
     environment:
@@ -94,6 +108,32 @@ services:
       GOTRUE_SMTP_PASS: ${SMTP_PASS:-}
       GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_FROM:-no-reply@localhost}
       GOTRUE_SMTP_SENDER_NAME: OpenMeet
+      GOTRUE_MAILER_OTP_EXP: 3600
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://gateway:8000/emails/confirmation.html
+      GOTRUE_MAILER_TEMPLATES_RECOVERY: http://gateway:8000/emails/recovery.html
+      GOTRUE_MAILER_TEMPLATES_EMAIL_CHANGE: http://gateway:8000/emails/email_change.html
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: '{{ if eq .Data.locale "fr" }}Confirmez votre adresse{{ else }}Confirm your address{{ end }}'
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: '{{ if eq .Data.locale "fr" }}Votre nouveau mot de passe{{ else }}Your new password{{ end }}'
+      GOTRUE_MAILER_SUBJECTS_EMAIL_CHANGE: '{{ if eq .Data.locale "fr" }}Confirmez votre nouvelle adresse{{ else }}Confirm your new address{{ end }}'
+      # Connexions externes, proposées seulement si EMAIL_AUTOCONFIRM=false.
+      GOTRUE_EXTERNAL_GOOGLE_ENABLED: ${GOOGLE_ENABLED:-false}
+      GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOTRUE_EXTERNAL_GOOGLE_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI: ${SITE_URL}/auth/v1/callback
+      GOTRUE_EXTERNAL_FACEBOOK_ENABLED: ${FACEBOOK_ENABLED:-false}
+      GOTRUE_EXTERNAL_FACEBOOK_CLIENT_ID: ${FACEBOOK_CLIENT_ID:-}
+      GOTRUE_EXTERNAL_FACEBOOK_SECRET: ${FACEBOOK_CLIENT_SECRET:-}
+      GOTRUE_EXTERNAL_FACEBOOK_REDIRECT_URI: ${SITE_URL}/auth/v1/callback
+      GOTRUE_EXTERNAL_TWITTER_ENABLED: ${X_ENABLED:-false}
+      GOTRUE_EXTERNAL_TWITTER_CLIENT_ID: ${X_CLIENT_ID:-}
+      GOTRUE_EXTERNAL_TWITTER_SECRET: ${X_CLIENT_SECRET:-}
+      GOTRUE_EXTERNAL_TWITTER_REDIRECT_URI: ${SITE_URL}/auth/v1/callback
+      GOTRUE_EXTERNAL_AZURE_ENABLED: ${MICROSOFT_ENABLED:-false}
+      GOTRUE_EXTERNAL_AZURE_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+      GOTRUE_EXTERNAL_AZURE_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+      GOTRUE_EXTERNAL_AZURE_REDIRECT_URI: ${SITE_URL}/auth/v1/callback
+      GOTRUE_EXTERNAL_AZURE_URL: https://login.microsoftonline.com/${MICROSOFT_TENANT:-common}
+      GOTRUE_CUSTOM_OAUTH_ENABLED: "true"
     healthcheck:
       test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:9999/health"]
       interval: 5s

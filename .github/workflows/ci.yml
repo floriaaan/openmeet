@@ -13,27 +13,48 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  code:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: yarn
       - run: yarn install --frozen-lockfile
       - run: yarn typecheck
       - run: yarn lint
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: yarn
+      - run: yarn install --frozen-lockfile
       - name: Start a throwaway database
         run: |
           node scripts/init-env.mjs
           docker compose -p openmeet-test -f docker-compose.yml -f docker-compose.test.yml up -d --wait db auth rest realtime storage gateway mailpit
           docker compose -p openmeet-test -f docker-compose.yml -f docker-compose.test.yml run --rm migrate
-      - run: yarn test
       - run: yarn build
+      - run: yarn test
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - run: docker build -t openmeet-app .

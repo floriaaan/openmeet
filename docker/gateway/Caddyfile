@@ -4,6 +4,7 @@
 	servers {
 		# Le proxy HTTPS placé devant transmet l'adresse et le protocole du visiteur.
 		trusted_proxies static private_ranges
+		trusted_proxies_strict
 	}
 }
 
@@ -25,16 +26,19 @@
 
 # Port public : le site, plus les seuls services utiles au navigateur.
 :8080 {
+	# Inscription, connexion et mot de passe passent par le site, qui limite les essais.
 	@forbidden {
-		path /rest/v1/* /auth/v1/admin/* /storage/v1/* /realtime/v1/api/*
-		not path /storage/v1/object/public/avatars/*
+		path /rest/v1/* /auth/v1/* /storage/v1/* /realtime/v1/api/*
+		not path /auth/v1/authorize /auth/v1/callback /storage/v1/object/public/avatars/*
 	}
 	handle @forbidden {
 		respond 404
 	}
 	import services
 	handle {
-		reverse_proxy app:3000
+		reverse_proxy app:3000 {
+			header_up X-Client-IP {client_ip}
+		}
 	}
 }
 
@@ -43,6 +47,11 @@
 	import services
 	handle_path /rest/v1/* {
 		reverse_proxy rest:3000
+	}
+	# Modèles des e-mails envoyés par le service de connexion.
+	handle /emails/* {
+		root * /srv
+		file_server
 	}
 	handle /health {
 		respond 200
