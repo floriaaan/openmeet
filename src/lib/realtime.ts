@@ -46,7 +46,13 @@ export function listen(
     if (on.remove) {
       channel.on("postgres_changes", { event: "DELETE", schema: "public", table }, (change) => on.remove?.(Number(change.old.id)));
     }
-    channel.subscribe((status) => on.ready(status === "SUBSCRIBED"));
+    // « SUBSCRIBED » arrive avant que le service n'écoute vraiment la base : seul ce second message le confirme.
+    channel.on("system", {}, ({ extension, status }) => {
+      if (extension === "postgres_changes") on.ready(status === "ok");
+    });
+    channel.subscribe((status) => {
+      if (status !== "SUBSCRIBED") on.ready(false);
+    });
     stop = () => void realtime.removeChannel(channel);
   }, () => on.ready(false));
   return () => {
