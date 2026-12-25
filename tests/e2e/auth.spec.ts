@@ -1,6 +1,4 @@
-import { expect, PASSWORD, test, uniqueEmail } from "./fixtures";
-
-const MAILPIT = "http://127.0.0.1:8025";
+import { expect, PASSWORD, test, uniqueEmail, receivedMail } from "./fixtures";
 
 test("inscription, déconnexion, connexion, puis retour à la page demandée", async ({ page }) => {
   const email = uniqueEmail();
@@ -61,14 +59,9 @@ test("mot de passe oublié : lien reçu par e-mail, nouveau mot de passe", async
   await page.getByRole("button", { name: "Envoyer le lien" }).click();
   await expect(page.getByText("le lien est en route")).toBeVisible();
 
-  let link = "";
-  await expect(async () => {
-    const found = await (await request.get(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)).json();
-    expect(found.messages[0].Subject).toBe("Votre nouveau mot de passe");
-    const message = await (await request.get(`${MAILPIT}/api/v1/message/${found.messages[0].ID}`)).json();
-    link = message.HTML.match(/href="([^"]+)"/)[1].replaceAll("&amp;", "&");
-  }).toPass();
-  const { pathname, search } = new URL(link);
+  const { subject, links } = await receivedMail(request, email);
+  expect(subject).toBe("Votre nouveau mot de passe");
+  const { pathname, search } = new URL(links[0]!);
   await page.goto(pathname + search);
   await page.getByRole("button", { name: "Continuer" }).click();
   await page.getByLabel("Nouveau mot de passe").fill("un autre mot de passe");

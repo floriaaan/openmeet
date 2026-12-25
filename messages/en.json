@@ -140,7 +140,8 @@
     "attachment": "Send a PDF or an image, 4 MB at most.",
     "phone": "Enter a phone number, with digits and spaces only.",
     "wrongPassword": "This password is not correct.",
-    "noAccount": "No account uses this address."
+    "noAccount": "No account uses this address.",
+    "mail": "The e-mail could not be sent. Try again later."
   },
   "categories": {
     "label": "Categories",
@@ -459,5 +460,23 @@
     "action_insert": "created: {table}",
     "action_add": "added an admin",
     "action_remove": "removed an admin"
+  },
+  "newsletter": {
+    "title": "Hear from OpenMeet",
+    "text": "New features and announcements, by e-mail. Leave whenever you like.",
+    "subscribe": "Subscribe",
+    "sent": "Open the link we just sent to confirm your address.",
+    "confirmText": "Confirm to receive the newsletter.",
+    "name": "Your name",
+    "confirm": "Confirm my subscription",
+    "confirmed": "You are subscribed. Thank you!",
+    "noLink": "Open this page from the link in the e-mail we sent you.",
+    "leaveTitle": "Leave the newsletter",
+    "leave": "Unsubscribe",
+    "left": "You are unsubscribed. Your address is erased.",
+    "mailSubject": "Confirm your subscription to OpenMeet",
+    "mailText": "You asked to receive the OpenMeet newsletter. This link works once, for 48 hours:",
+    "mailIgnore": "If you did not ask for this, ignore this message.",
+    "mailLeave": "To erase your address:"
   }
 }

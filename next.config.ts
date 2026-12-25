@@ -20,6 +20,8 @@ const config: NextConfig = {
         { key: "Permissions-Policy", value: "camera=(self), microphone=(self), display-capture=(self), geolocation=(self)" },
       ],
     },
+    // Toujours relu : une nouvelle version du site ne doit pas attendre.
+    { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
   ],
   outputFileTracingIncludes: { "/*": ["./posts/**/*", "./src/content/**/*"] },
 };

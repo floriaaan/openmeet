@@ -2,13 +2,20 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { EventPoster } from "@/components/events/event-cards";
 import { GroupGrid } from "@/components/groups/group-tile";
 import { Button, ButtonLink, linkClass } from "@/components/ui/button";
+import { subscribe } from "@/app/actions/newsletter";
+import { ActionForm } from "@/components/ui/action-form";
+import { TextField } from "@/components/ui/field";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { getPathname, Link } from "@/i18n/navigation";
+import { canSendMail } from "@/lib/server/mail";
 import { listEvents, listGroups } from "@/lib/server/queries";
 
 export default async function HomePage() {
-  const [t, pages, locale, events, groups] = await Promise.all([
+  const [t, pages, news, auth, locale, events, groups] = await Promise.all([
     getTranslations("home"),
     getTranslations("pages"),
+    getTranslations("newsletter"),
+    getTranslations("auth"),
     getLocale(),
     listEvents({ from: new Date(), size: 4 }),
     listGroups({ size: 8 }),
@@ -74,6 +81,18 @@ export default async function HomePage() {
             <Link href="/group/all" className={linkClass}>{t("allGroups")}</Link>
           </div>
           <GroupGrid groups={groups.items} />
+        </section>
+      )}
+      {canSendMail() && (
+        <section className="mt-12 grid items-center gap-x-12 gap-y-6 bg-panel p-7 lg:grid-cols-2">
+          <div>
+            <h2 className="title-2">{news("title")}</h2>
+            <p className="mt-2 text-lg">{news("text")}</p>
+          </div>
+          <ActionForm action={subscribe} className="flex flex-col gap-4">
+            <TextField label={auth("email")} name="email" type="email" autoComplete="email" required />
+            <SubmitButton className="self-start">{news("subscribe")}</SubmitButton>
+          </ActionForm>
         </section>
       )}
     </div>

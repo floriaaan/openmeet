@@ -75,3 +75,6 @@ export const alertSchema = z.object({
   body: text(500),
   level: z.enum(["info", "warning"], "required"),
 });
+
+export const newsletterSchema = z.object({ email: email.transform((value) => value.toLowerCase()) });
+export const newsletterNameSchema = z.object({ name: z.string().trim().max(80, "tooLong").default("") });

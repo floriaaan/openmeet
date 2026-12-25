@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test as base, type Page } from "@playwright/test";
+import { expect, test as base, type APIRequestContext, type Page } from "@playwright/test";
 
 export const PASSWORD = "un mot de passe solide";
 export const uniqueEmail = () => `${randomUUID()}@test.invalid`;
@@ -57,4 +57,19 @@ export async function expectAccessible(page: Page) {
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   const serious = violations.filter(({ impact }) => impact === "serious" || impact === "critical");
   expect(serious.map((v) => `${v.id} : ${v.nodes.map((n) => n.html).join(" | ")}`)).toEqual([]);
+}
+
+/** Lit le dernier message arrivé dans la fausse boîte de réception, avec ses liens. */
+export async function receivedMail(request: APIRequestContext, to: string) {
+  const inbox = "http://127.0.0.1:8025/api/v1";
+  let mail = { subject: "", links: [] as string[] };
+  await expect(async () => {
+    const found = await (await request.get(`${inbox}/search?query=${encodeURIComponent(`to:${to}`)}`)).json();
+    const message = await (await request.get(`${inbox}/message/${found.messages[0].ID}`)).json();
+    const links = message.HTML
+      ? [...message.HTML.matchAll(/href="([^"]+)"/g)].map(([, link]) => link.replaceAll("&amp;", "&"))
+      : message.Text.match(/https?:\S+/g);
+    mail = { subject: message.Subject, links };
+  }).toPass();
+  return mail;
 }

@@ -12,3 +12,4 @@ services:
     ports: ["127.0.0.1:7700:7700"]
   mailpit:
     profiles: !reset []
+    ports: !override ["127.0.0.1:8025:8025", "127.0.0.1:1025:1025"]

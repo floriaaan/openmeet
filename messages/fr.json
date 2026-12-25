@@ -140,7 +140,8 @@
     "attachment": "Envoyez un PDF ou une image, 4 Mo au plus.",
     "phone": "Entrez un numéro de téléphone, avec des chiffres et des espaces.",
     "wrongPassword": "Ce mot de passe n’est pas le bon.",
-    "noAccount": "Aucun compte n’utilise cette adresse."
+    "noAccount": "Aucun compte n’utilise cette adresse.",
+    "mail": "L’e-mail n’a pas pu partir. Réessayez plus tard."
   },
   "categories": {
     "label": "Catégories",
@@ -459,5 +460,23 @@
     "action_insert": "a créé : {table}",
     "action_add": "a nommé un administrateur",
     "action_remove": "a retiré un administrateur"
+  },
+  "newsletter": {
+    "title": "Des nouvelles d’OpenMeet",
+    "text": "Nouveautés et annonces, par e-mail. Vous partez quand vous voulez.",
+    "subscribe": "Je m’inscris",
+    "sent": "Ouvrez le lien que nous venons d’envoyer pour confirmer votre adresse.",
+    "confirmText": "Confirmez pour recevoir la newsletter.",
+    "name": "Votre nom",
+    "confirm": "Confirmer mon inscription",
+    "confirmed": "Votre inscription est confirmée. Merci !",
+    "noLink": "Ouvrez cette page depuis le lien reçu par e-mail.",
+    "leaveTitle": "Quitter la newsletter",
+    "leave": "Me désinscrire",
+    "left": "C’est fait. Votre adresse est effacée.",
+    "mailSubject": "Confirmez votre inscription à OpenMeet",
+    "mailText": "Vous avez demandé à recevoir la newsletter d’OpenMeet. Ce lien sert une seule fois, pendant 48 heures :",
+    "mailIgnore": "Si vous n’avez rien demandé, ignorez ce message.",
+    "mailLeave": "Pour effacer votre adresse :"
   }
 }

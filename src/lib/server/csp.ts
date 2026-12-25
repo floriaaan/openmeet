@@ -9,6 +9,7 @@ export function contentSecurityPolicy(nonce: string): string {
     "style-src": "'self' 'unsafe-inline'",
     "img-src": "'self' data: blob: https://*.basemaps.cartocdn.com",
     "connect-src": "'self'",
+    "worker-src": "'self'",
     "object-src": "'none'",
     "base-uri": "'self'",
     "form-action": "'self'",

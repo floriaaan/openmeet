@@ -7,6 +7,7 @@ OpenMeet est un logiciel libre. Ce site est tenu par la personne ou l’organisa
 - **Votre compte** : adresse e-mail, nom, et mot de passe conservé sous une forme que personne ne peut lire. Si vous vous connectez avec un autre service, il nous transmet votre nom, votre adresse e-mail et votre numéro de compte.
 - **Votre profil** : la photo, la présentation et le numéro de téléphone que vous choisissez d’ajouter.
 - **Ce que vous faites ici** : vos groupes, événements, participations, favoris, messages et signalements.
+- **La newsletter**, si vous la demandez : votre adresse e-mail et le nom que vous donnez. Le lien de désinscription efface les deux.
 - **Des données techniques** : votre adresse IP sert à limiter les essais répétés et les attaques. Le serveur garde aussi des journaux de courte durée.
 
 ## Qui peut le voir

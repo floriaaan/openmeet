@@ -8,7 +8,9 @@ import type { ReactNode } from "react";
 import { Alerts } from "@/components/layout/alerts";
 import { Footer } from "@/components/layout/footer";
 import { Header, TabBar } from "@/components/layout/header";
+import { OfflineSupport } from "@/components/layout/offline-support";
 import { routing } from "@/i18n/routing";
+import { SPLASH_IMAGES } from "@/lib/splash";
 import { parseTheme, THEME_COOKIE } from "@/lib/theme";
 import "../globals.css";
 
@@ -30,6 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: t("pitch"),
     applicationName: "OpenMeet",
     manifest: "/manifest.json",
+    appleWebApp: { capable: true, title: "OpenMeet", startupImage: SPLASH_IMAGES },
     icons: { icon: "/logo.svg", apple: "/icons/apple-icon-180.png" },
   };
 }
@@ -61,6 +64,7 @@ export default async function LocaleLayout({ children, params }: Props) {
           <Footer theme={theme} />
           <TabBar />
         </NextIntlClientProvider>
+        <OfflineSupport />
       </body>
     </html>
   );

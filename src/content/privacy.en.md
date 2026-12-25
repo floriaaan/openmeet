@@ -7,6 +7,7 @@ OpenMeet is free software. This site is run by the person or organization that i
 - **Your account**: e-mail address, name, and a password stored in a form nobody can read. If you sign in with another service, we receive your name, e-mail address and account number from it.
 - **Your profile**: the picture, introduction and phone number you choose to add.
 - **What you do here**: your groups, events, participations, favourites, messages and reports.
+- **The newsletter**, if you ask for it: your e-mail address and the name you give. The unsubscribe link erases both.
 - **Technical data**: your IP address is used to limit repeated attempts and attacks. The server also keeps short-lived logs.
 
 ## Who can see it
