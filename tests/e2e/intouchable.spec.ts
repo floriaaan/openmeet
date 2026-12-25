@@ -42,6 +42,20 @@ test("adresse valable : /blog/first-release", async ({ request }) => {
   expect((await request.get("/blog/first-release")).status()).toBe(200);
 });
 
+test.describe("navigateur en français", () => {
+  test.use({ locale: "fr-FR" });
+  test("l'accueil s'ouvre en français, et l'anglais reste accessible", async ({ page }) => {
+    await page.goto("/");
+    await expect(page).toHaveURL("/fr");
+    await page.getByRole("contentinfo").getByRole("link", { name: "English" }).click();
+    await expect(page).toHaveURL("/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page.goto("/group/all");
+    await page.getByRole("banner").getByRole("link", { name: "OpenMeet" }).first().click();
+    await expect(page).toHaveURL("/");
+  });
+});
+
 test("une adresse inconnue répond 404", async ({ request }) => {
   expect((await request.get("/cette-page-n-existe-pas")).status()).toBe(404);
 });
