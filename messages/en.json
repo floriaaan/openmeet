@@ -1,0 +1,23 @@
+{
+  "pages": {
+    "home": "Let's meet the world",
+    "signIn": "Sign in to your account",
+    "register": "Create your account",
+    "blog": "Blog",
+    "chat": "Messages",
+    "newChat": "<chat>New chat</chat>",
+    "events": "All events",
+    "createEvent": "Create an <event>event</event>",
+    "groups": "All groups",
+    "createGroup": "Create a <group>group</group>",
+    "groupSettings": "Manage your groups",
+    "privacy": "Privacy policy",
+    "profileSettings": "Your profile",
+    "verifyEmail": "One more step!",
+    "admin": "Dashboard",
+    "adminSecurity": "Security and privacy",
+    "adminSettings": "Settings",
+    "adminThemes": "Themes",
+    "notFound": "This page does not exist"
+  }
+}

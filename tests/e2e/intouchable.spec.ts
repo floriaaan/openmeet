@@ -68,7 +68,7 @@ async function hueOf(locator: Locator): Promise<number> {
     const context = canvas.getContext("2d")!;
     context.fillStyle = getComputedStyle(element).color;
     context.fillRect(0, 0, 1, 1);
-    const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((v) => v / 255);
+    const [r = 0, g = 0, b = 0] = [...context.getImageData(0, 0, 1, 1).data].map((v) => v / 255);
     const max = Math.max(r, g, b);
     const delta = max - Math.min(r, g, b);
     if (delta === 0) return -1;

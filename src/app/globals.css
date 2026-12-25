@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Couleurs d'origine : vert pour les groupes, violet pour les événements, jaune pour la discussion. */
+@theme {
+  --color-group: #15803d;
+  --color-event: #7e22ce;
+  --color-chat: #a16207;
+}

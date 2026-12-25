@@ -43,3 +43,7 @@ resources/firebase_admin.json
 # tests
 /test-results/
 /playwright-report/
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts

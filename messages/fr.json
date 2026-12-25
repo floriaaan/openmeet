@@ -1,0 +1,23 @@
+{
+  "pages": {
+    "home": "Rencontrons le monde",
+    "signIn": "Connectez-vous à votre compte",
+    "register": "Créez votre compte",
+    "blog": "Blog",
+    "chat": "Messages",
+    "newChat": "<chat>Nouvelle discussion</chat>",
+    "events": "Tous les événements",
+    "createEvent": "Créer un <event>événement</event>",
+    "groups": "Tous les groupes",
+    "createGroup": "Créer un <group>groupe</group>",
+    "groupSettings": "Gérer vos groupes",
+    "privacy": "Politique de confidentialité",
+    "profileSettings": "Votre profil",
+    "verifyEmail": "Encore une étape !",
+    "admin": "Tableau de bord",
+    "adminSecurity": "Sécurité et confidentialité",
+    "adminSettings": "Réglages",
+    "adminThemes": "Thèmes",
+    "notFound": "Cette page n'existe pas"
+  }
+}
