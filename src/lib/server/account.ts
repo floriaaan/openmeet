@@ -14,15 +14,19 @@ export async function myAccount() {
 }
 
 /** Redemande le mot de passe avant une action grave : un appareil laissé ouvert ne suffit pas. */
-export async function checkPassword(account: { id: string; email: string; hasPassword: boolean }, password: string) {
-  if (!account.hasPassword) return true;
-  if (!password || !(await withinLimit("password-check", account.id, 10, 15 * 60))) return false;
+export async function passwordProblem(
+  account: { id: string; email: string; hasPassword: boolean },
+  password: string,
+): Promise<"wrongPassword" | "tooMany" | null> {
+  if (!account.hasPassword) return null;
+  if (!password) return "wrongPassword";
+  if (!(await withinLimit("password-check", account.id, 10, 15 * 60))) return "tooMany";
   const client = createClient(env().SUPABASE_INTERNAL_URL, env().SUPABASE_ANON_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const { error } = await client.auth.signInWithPassword({ email: account.email, password });
   if (!error) await client.auth.signOut({ scope: "local" });
-  return !error;
+  return error ? "wrongPassword" : null;
 }
 
 /** Vrai dans l'heure qui suit l'ouverture d'un lien reçu par e-mail : seul cas où l'ancien mot de passe n'est pas demandé. */

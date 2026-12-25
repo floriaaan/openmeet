@@ -5,7 +5,7 @@ import { refresh } from "next/cache";
 import { redirect } from "@/i18n/navigation";
 import { keepValues, parseForm, type FormState } from "@/lib/form";
 import { emailChangeSchema, passwordChangeSchema, phoneSchema, profileSchema } from "@/lib/schemas";
-import { checkPassword, deleteWithFiles, myAccount } from "@/lib/server/account";
+import { deleteWithFiles, myAccount, passwordProblem } from "@/lib/server/account";
 import { finish } from "@/lib/server/action";
 import { explain } from "@/lib/server/errors";
 import { mayUpload, removeFiles, sentFile, store, toWebp } from "@/lib/server/files";
@@ -47,8 +47,9 @@ export async function changeEmail(_: FormState, form: FormData): Promise<FormSta
   if (!account) return { error: t("signInRequired") };
   const { data, state } = parseForm(emailChangeSchema, form, t);
   if (state) return state;
-  if (!(await checkPassword(account, data.current_password))) {
-    return { error: t("form"), fields: { current_password: t("wrongPassword") }, values: keepValues(form) };
+  const problem = await passwordProblem(account, data.current_password);
+  if (problem) {
+    return { error: t("form"), fields: { current_password: t(problem) }, values: keepValues(form) };
   }
   const { data: updated, error } = await (await supabase()).auth.updateUser({ email: data.email });
   if (error) {
@@ -65,8 +66,9 @@ export async function changePassword(_: FormState, form: FormData): Promise<Form
   if (!account) return { error: t("signInRequired") };
   const { data, state } = parseForm(passwordChangeSchema, form, t);
   if (state) return state;
-  if (!(await checkPassword(account, data.current_password))) {
-    return { error: t("form"), fields: { current_password: t("wrongPassword") } };
+  const problem = await passwordProblem(account, data.current_password);
+  if (problem) {
+    return { error: t("form"), fields: { current_password: t(problem) } };
   }
   const { auth } = await supabase();
   const { error } = await auth.updateUser({ password: data.password });
@@ -78,8 +80,9 @@ export async function changePassword(_: FormState, form: FormData): Promise<Form
 export async function deleteAccount(_: FormState, form: FormData): Promise<FormState> {
   const [t, account] = [await getTranslations("errors"), await myAccount()];
   if (!account) return { error: t("signInRequired") };
-  if (!(await checkPassword(account, String(form.get("current_password") ?? "")))) {
-    return { error: t("form"), fields: { current_password: t("wrongPassword") } };
+  const problem = await passwordProblem(account, String(form.get("current_password") ?? ""));
+  if (problem) {
+    return { error: t("form"), fields: { current_password: t(problem) } };
   }
   const db = await supabase();
   const error = await deleteWithFiles(account.id, () => db.rpc("delete_my_account"));
