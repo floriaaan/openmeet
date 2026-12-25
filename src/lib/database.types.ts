@@ -240,7 +240,7 @@ export type Database = {
           name: string
           participant_count?: number
           picture_path?: string | null
-          slug: string
+          slug?: string
           starts_at: string
           time_zone?: string
           updated_at?: string
@@ -462,7 +462,7 @@ export type Database = {
           member_count?: number
           name: string
           owner_id?: string
-          slug: string
+          slug?: string
           tags?: string[]
           updated_at?: string
         }

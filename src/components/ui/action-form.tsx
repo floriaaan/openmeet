@@ -28,3 +28,9 @@ export function useFieldState(name: string | undefined, initial: string | number
   const saved = name ? state.values?.[name] : undefined;
   return { error: name ? state.fields?.[name] : undefined, value: saved ?? initial };
 }
+
+/** Une case non cochée n'est pas envoyée : son absence dans la saisie veut dire « décochée ». */
+export function useFieldChecked(name: string | undefined, initial: boolean | undefined) {
+  const { values } = useContext(FormContext);
+  return name && values ? values[name] === "on" : initial;
+}

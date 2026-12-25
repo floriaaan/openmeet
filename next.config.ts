@@ -5,6 +5,9 @@ const config: NextConfig = {
   output: "standalone",
   reactStrictMode: true,
   poweredByHeader: false,
+  // Une image de 5 Mo et une pièce jointe de 4 Mo dans le même envoi.
+  // Styles placés dans la page : un aller-retour de moins avant le premier affichage.
+  experimental: { serverActions: { bodySizeLimit: "10mb" }, inlineCss: true },
   // La règle « Content-Security-Policy » change à chaque page : elle est ajoutée par src/proxy.ts.
   headers: async () => [
     {

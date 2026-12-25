@@ -1,17 +1,25 @@
-import { useLocale, useTranslations } from "next-intl";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { getLocale, getTranslations } from "next-intl/server";
+import { EventPoster } from "@/components/events/event-cards";
+import { GroupGrid } from "@/components/groups/group-tile";
+import { Button, ButtonLink, linkClass } from "@/components/ui/button";
 import { getPathname, Link } from "@/i18n/navigation";
+import { listEvents, listGroups } from "@/lib/server/queries";
 
-export default function HomePage() {
-  const t = useTranslations("home");
-  const title = useTranslations("pages")("home");
+export default async function HomePage() {
+  const [t, pages, locale, events, groups] = await Promise.all([
+    getTranslations("home"),
+    getTranslations("pages"),
+    getLocale(),
+    listEvents({ from: new Date(), size: 4 }),
+    listGroups({ size: 8 }),
+  ]);
   return (
-    <div className="page-width">
+    <div className="page-width pb-12">
       <section className="grid gap-4 lg:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-6 bg-group-fill p-6 text-white md:p-11 lg:min-h-[31rem]">
-          <h1 className="title-1">{title}</h1>
+          <h1 className="title-1">{pages("home")}</h1>
           <p className="max-w-xl text-xl">{t("intro")}</p>
-          <form action={getPathname({ href: "/group/all", locale: useLocale() })} role="search" className="mt-auto flex flex-wrap items-end gap-3">
+          <form action={getPathname({ href: "/group/all", locale })} role="search" className="mt-auto flex flex-wrap items-end gap-3">
             <div className="flex-[1_1_16rem]">
               <label htmlFor="home-search" className="mb-1.5 block font-bold">
                 {t("searchLabel")}
@@ -43,6 +51,31 @@ export default function HomePage() {
           </Link>
         </div>
       </section>
+
+      {events.items.length > 0 && (
+        <section className="mt-12">
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-6">
+            <h2 className="title-2">{t("nextEvents")}</h2>
+            <Link href="/event/all" className={linkClass}>{t("allEvents")}</Link>
+          </div>
+          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {events.items.map((event, index) => (
+              <li key={event.id}>
+                <EventPoster event={event} index={index} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {groups.items.length > 0 && (
+        <section className="mt-12">
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-6">
+            <h2 className="title-2">{t("someGroups")}</h2>
+            <Link href="/group/all" className={linkClass}>{t("allGroups")}</Link>
+          </div>
+          <GroupGrid groups={groups.items} />
+        </section>
+      )}
     </div>
   );
 }

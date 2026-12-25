@@ -2,7 +2,7 @@
 
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { useFieldState } from "./action-form";
+import { useFieldChecked, useFieldState } from "./action-form";
 
 const controlClass =
   "w-full border-2 border-field bg-page px-3.5 py-2.5 text-lg text-ink placeholder:text-muted aria-invalid:border-danger";
@@ -72,11 +72,12 @@ export function SelectField({ label, hint, className, defaultValue, ...props }: 
   );
 }
 
-export function CheckField({ label, hint, className, ...props }: Common & ComponentProps<"input">) {
+export function CheckField({ label, hint, className, defaultChecked, ...props }: Common & ComponentProps<"input">) {
   const id = useId();
+  const checked = useFieldChecked(props.name, defaultChecked);
   return (
     <div className={cn("flex items-start gap-3", className)}>
-      <input id={id} type="checkbox" className="mt-0.5 size-6 shrink-0 accent-ink" {...describe(id, hint)} {...props} />
+      <input id={id} type="checkbox" className="mt-0.5 size-6 shrink-0 accent-ink" {...describe(id, hint)} defaultChecked={checked} {...props} />
       <div>
         <label htmlFor={id} className="font-bold">
           {label}

@@ -27,3 +27,26 @@ export const test = base.extend<{ signedUp: (name: string) => Promise<Page> }>({
   },
 });
 export { expect } from "@playwright/test";
+
+/** Une date dans quelques jours, au format du champ « date et heure ». */
+export const inDays = (days: number, time = "19:30") => `${new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10)}T${time}`;
+
+export async function createGroup(page: Page, name: string, isPrivate = false): Promise<string> {
+  await page.goto("/group/create");
+  await page.getByLabel("Group name").fill(name);
+  await page.getByLabel("What do you do together?").fill("On marche, on parle.");
+  await page.getByLabel("Category").selectOption("nature");
+  if (isPrivate) await page.getByLabel("Private group").check();
+  await page.getByRole("button", { name: "Start a group" }).click();
+  await page.getByRole("heading", { level: 1, name }).waitFor();
+  return new URL(page.url()).pathname;
+}
+
+export async function createEvent(page: Page, group: string, name: string, days = 5): Promise<string> {
+  await page.goto(`/event/create?group=${group.split("/").pop()}`);
+  await page.getByLabel("Event name").fill(name);
+  await page.getByLabel("Starts").fill(inDays(days));
+  await page.getByRole("button", { name: "Propose an event" }).click();
+  await page.getByRole("heading", { level: 1, name }).waitFor();
+  return new URL(page.url()).pathname;
+}

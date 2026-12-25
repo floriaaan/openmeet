@@ -29,6 +29,7 @@ docker compose up -d --build
 
 - Point your reverse proxy to `127.0.0.1:8080`. It must forward `Host`, `X-Forwarded-For`, `X-Forwarded-Proto` and WebSocket connections.
 - Sign up with the address in `ADMIN_EMAIL`, then run `docker compose up -d` again: this account becomes an admin.
+- Sign-in with Google, Facebook, X, Microsoft or your own OpenID Connect server (Keycloak, Authentik) is set up in `.env`. The address to declare to each provider is `<SITE_URL>/auth/v1/callback`. These buttons only appear when `EMAIL_AUTOCONFIRM=false`: with unverified addresses, somebody could sign up with your address and share your account.
 - Back up the database with `docker compose exec db pg_dump -U postgres -h localhost postgres > backup.sql`, the `storage-data` volume and the `.env` file.
 - Update with `git pull && docker compose up -d --build`. The database is migrated at startup.
 - `docker compose --profile studio up -d` starts a database console on `127.0.0.1:3001`. It has full access: never expose it.
@@ -40,8 +41,12 @@ yarn install
 node scripts/init-env.mjs
 docker compose -p openmeet-test -f docker-compose.yml -f docker-compose.test.yml up -d --wait db auth rest realtime storage gateway mailpit
 docker compose -p openmeet-test -f docker-compose.yml -f docker-compose.test.yml run --rm migrate
-yarn test
+yarn test                                         # rules and database rights
+yarn build && npx playwright test                 # in a browser, against the test database
+docker exec -i openmeet-test-db-1 psql -U postgres < scripts/demo-data.sql   # optional: fictitious groups and events
 ```
+
+Never load `demo-data.sql` into a real site.
 
 See [STANDARDS.md](STANDARDS.md) for the quality, security and performance targets.
 

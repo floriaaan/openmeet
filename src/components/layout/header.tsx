@@ -54,7 +54,8 @@ async function AccountMenu({ viewer }: { viewer: Viewer }) {
           {t("createEvent")}
         </Link>
       </div>
-      <button type="button" popoverTarget="account-menu" aria-label={t("account")} className="p-1">
+      <button type="button" popoverTarget="account-menu" className="p-1">
+        <span className="sr-only">{t("account")}</span>
         <Avatar name={viewer.name} path={viewer.avatar} />
       </button>
       <div id="account-menu" popover="auto" className="menu-panel">
