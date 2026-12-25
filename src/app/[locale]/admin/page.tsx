@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { BarCell } from "@/components/admin/bar-cell";
 import { PageShell } from "@/components/page-shell";
 import { adminStats } from "@/lib/server/admin";
 import { requireAdmin } from "@/lib/server/viewer";
+
+export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getTranslations("pages"))("admin") });
 
 export default async function AdminPage() {
   await requireAdmin();

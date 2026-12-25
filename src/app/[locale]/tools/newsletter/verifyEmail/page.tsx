@@ -7,9 +7,12 @@ import { TextField } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 
 // L'adresse contient un code personnel : elle ne doit pas partir vers un autre site.
-export const metadata: Metadata = { referrer: "no-referrer", robots: "noindex" };
-
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const [pages, t, { leave }] = await Promise.all([getTranslations("pages"), getTranslations("newsletter"), searchParams]);
+  return { referrer: "no-referrer", robots: "noindex", title: leave ? t("leaveTitle") : pages("verifyEmail") };
+}
 
 /** Ouvrir la page ne change rien : les robots qui visitent les liens des e-mails n'inscrivent ni ne désinscrivent personne. */
 export default async function VerifyEmailPage({ searchParams }: Props) {

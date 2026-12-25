@@ -7,7 +7,11 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { requireViewer } from "@/lib/server/viewer";
 
 // L'adresse contient le code d'invitation : elle ne doit pas partir vers un autre site.
-export const metadata: Metadata = { referrer: "no-referrer", robots: "noindex" };
+export const generateMetadata = async (): Promise<Metadata> => ({
+  referrer: "no-referrer",
+  robots: "noindex",
+  title: (await getTranslations("group"))("inviteTitle"),
+});
 
 export default async function InvitePage({ params }: { params: Promise<{ token: string }> }) {
   await requireViewer();

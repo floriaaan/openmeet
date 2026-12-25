@@ -10,7 +10,10 @@ import { Link } from "@/i18n/navigation";
 import { getEvent, myPlaceAt } from "@/lib/server/queries";
 import { requireViewer } from "@/lib/server/viewer";
 
-export const metadata: Metadata = { robots: "noindex" };
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const [t, found] = [await getTranslations("event"), await getEvent((await params).slug)];
+  return { robots: "noindex", title: found ? t("editTitle", { name: found.name }) : undefined };
+}
 
 export default async function EditEventPage({ params }: { params: Promise<{ slug: string }> }) {
   const viewer = await requireViewer();

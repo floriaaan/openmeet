@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { createEvent } from "@/app/actions/events";
 import { SignInPrompt } from "@/components/auth/sign-in-prompt";
@@ -12,6 +13,10 @@ import { readMeetupEvent } from "@/lib/meetup";
 import { importFromMeetup } from "@/lib/server/meetup";
 import { myGroups, siteTimeZone } from "@/lib/server/queries";
 import { getViewer, type Viewer } from "@/lib/server/viewer";
+
+export const generateMetadata = async (): Promise<Metadata> => ({
+  title: (await getTranslations("pages")).markup("createEvent", { event: (chunks) => chunks }),
+});
 
 export default async function CreateEventPage({ searchParams }: { searchParams: SearchParams }) {
   const [pages, t, viewer, locale, { group, meetup }] = await Promise.all([

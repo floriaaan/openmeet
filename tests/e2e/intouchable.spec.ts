@@ -34,6 +34,12 @@ for (const prefix of ["", "/fr"]) {
     test(`adresse valable : ${url}`, async ({ request }) => {
       const response = await request.get(url);
       expect(response.status()).toBe(200);
+      // Une page réservée mène à la connexion, puis revient ici ; les autres s'affichent directement.
+      const { pathname, searchParams } = new URL(response.url());
+      const reserved = /^\/(chat|group\/settings|profile\/settings|admin.*)$/.test(address);
+      expect(reserved ? searchParams.get("next") : pathname).toBe(address === "/blog/latest" ? pathname : url);
+      const title = (await response.text()).match(/<title>([^<]*)/)?.[1];
+      if (address !== "/") expect(title).toMatch(/. - OpenMeet$/);
     });
   }
 }

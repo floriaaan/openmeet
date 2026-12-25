@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { deleteUser, openReport, resolveReport } from "@/app/actions/admin";
 import { PageShell } from "@/components/page-shell";
@@ -15,6 +16,8 @@ import { requireAdmin } from "@/lib/server/viewer";
 
 type Reason = (typeof REPORT_REASONS)[number];
 type Action = "open" | "resolve" | "update" | "delete" | "insert" | "add" | "remove";
+
+export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getTranslations("pages"))("adminSecurity") });
 
 export default async function AdminSecurityPage() {
   await requireAdmin();

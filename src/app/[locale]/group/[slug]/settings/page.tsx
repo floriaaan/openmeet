@@ -14,7 +14,10 @@ import { Link } from "@/i18n/navigation";
 import { getGroup, listMembers, myPlaceIn } from "@/lib/server/queries";
 import { requireViewer } from "@/lib/server/viewer";
 
-export const metadata: Metadata = { robots: "noindex" };
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const [t, found] = [await getTranslations("group"), await getGroup((await params).slug)];
+  return { robots: "noindex", title: found ? t("settingsTitle", { name: found.name }) : undefined };
+}
 
 export default async function GroupSettingsPage({ params }: { params: Promise<{ slug: string }> }) {
   const viewer = await requireViewer();

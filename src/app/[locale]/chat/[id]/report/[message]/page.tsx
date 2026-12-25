@@ -9,7 +9,10 @@ import { Link } from "@/i18n/navigation";
 import { supabase } from "@/lib/server/supabase";
 import { requireViewer } from "@/lib/server/viewer";
 
-export const metadata: Metadata = { robots: "noindex" };
+export const generateMetadata = async (): Promise<Metadata> => ({
+  robots: "noindex",
+  title: (await getTranslations("report"))("title"),
+});
 
 const address = z.object({ id: z.uuid(), message: z.coerce.number().int().positive() });
 

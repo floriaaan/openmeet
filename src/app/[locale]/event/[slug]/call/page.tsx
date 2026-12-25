@@ -10,7 +10,10 @@ import { callAccess } from "@/lib/server/call";
 import { getEvent } from "@/lib/server/queries";
 import { requireViewer } from "@/lib/server/viewer";
 
-export const metadata: Metadata = { robots: "noindex" };
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const [t, found] = [await getTranslations("pages"), await getEvent((await params).slug)];
+  return { robots: "noindex", title: found ? t("call", { name: found.name }) : undefined };
+}
 
 export default async function CallPage({ params }: { params: Promise<{ slug: string }> }) {
   const viewer = await requireViewer();

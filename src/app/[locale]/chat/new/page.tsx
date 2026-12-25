@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { startConversation } from "@/app/actions/chat";
@@ -10,6 +11,10 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { getPathname } from "@/i18n/navigation";
 import { supabase } from "@/lib/server/supabase";
 import { getViewer } from "@/lib/server/viewer";
+
+export const generateMetadata = async (): Promise<Metadata> => ({
+  title: (await getTranslations("pages")).markup("newChat", { chat: (chunks) => chunks }),
+});
 
 export default async function NewChatPage({ searchParams }: { searchParams: Promise<{ to?: string }> }) {
   const [pages, t, viewer, locale, { to }] = await Promise.all([
