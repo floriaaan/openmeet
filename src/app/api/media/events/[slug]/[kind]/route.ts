@@ -1,4 +1,4 @@
-import { smaller } from "@/lib/server/files";
+import { smallPath } from "@/lib/server/files";
 import { serviceClient, supabase } from "@/lib/server/supabase";
 
 const MISSING = () => new Response(null, { status: 404 });
@@ -14,14 +14,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
     .maybeSingle();
   const path = kind === "picture" ? event?.picture_path : event?.attachment_path;
   if (!path) return MISSING();
-  const { data: file } = await serviceClient().storage.from("events").download(path);
-  if (!file) return MISSING();
   const small = kind === "picture" && new URL(request.url).searchParams.has("small");
-  const body = small ? new Blob([new Uint8Array(await smaller(await file.arrayBuffer()))], { type: file.type }) : file;
-  return new Response(body, {
+  const { data: file } = await serviceClient().storage.from("events").download(small ? smallPath(path) : path);
+  if (!file) return MISSING();
+  return new Response(file, {
     headers: {
       "content-type": file.type,
-      "content-length": String(body.size),
+      "content-length": String(file.size),
       "cache-control": kind === "picture" ? "private, max-age=86400" : "private, no-store",
       "content-security-policy": "default-src 'none'; sandbox",
       ...(kind === "document" && {

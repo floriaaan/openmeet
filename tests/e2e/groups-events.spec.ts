@@ -156,7 +156,9 @@ test("événement : création complète, participation, modification, suppressio
   await owner.getByLabel("Remove the current picture").check();
   await owner.getByRole("button", { name: "Save" }).click();
   await expect(owner.getByRole("heading", { level: 1 })).toHaveText(`${name} bis`);
-  expect((await page.request.get(`/api/media${url.replace("event", "events")}/picture`)).status()).toBe(404);
+  for (const size of ["", "?small"]) {
+    expect((await page.request.get(`/api/media${url.replace("event", "events")}/picture${size}`)).status()).toBe(404);
+  }
 
   await owner.goto(`${url}/edit`);
   await owner.getByRole("button", { name: "Delete the event" }).click();

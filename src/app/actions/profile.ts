@@ -8,7 +8,7 @@ import { emailChangeSchema, passwordChangeSchema, phoneSchema, profileSchema } f
 import { checkPassword, deleteWithFiles, myAccount } from "@/lib/server/account";
 import { finish } from "@/lib/server/action";
 import { explain } from "@/lib/server/errors";
-import { removeFiles, sentFile, store, toWebp } from "@/lib/server/files";
+import { mayUpload, removeFiles, sentFile, store, toWebp } from "@/lib/server/files";
 import { serviceClient, supabase } from "@/lib/server/supabase";
 import { getViewer } from "@/lib/server/viewer";
 
@@ -18,6 +18,7 @@ export async function updateProfile(_: FormState, form: FormData): Promise<FormS
   const { data, state } = parseForm(profileSchema, form, t);
   if (state) return state;
   const photo = sentFile(form.get("photo"));
+  if (photo && !(await mayUpload(viewer.id))) return { error: t("tooMany"), values: keepValues(form) };
   const webp = photo && (await toWebp(photo, 320, 320));
   if (photo && !webp) return { error: t("form"), fields: { photo: t("picture") }, values: keepValues(form) };
   const { error } = await (await supabase()).from("profiles").update(data).eq("id", viewer.id);

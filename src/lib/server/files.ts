@@ -1,6 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import sharp from "sharp";
+import { withinLimit } from "./rate-limit";
 import { serviceClient } from "./supabase";
 
 const MAX_PICTURE = 5 * 1024 * 1024;
@@ -22,7 +23,19 @@ export async function toWebp(file: File, width: number, height: number): Promise
   }
 }
 
-export const smaller = (picture: ArrayBuffer) => sharp(picture).resize(640).webp({ quality: 74 }).toBuffer();
+/** La version pour téléphone est rangée à côté de l'image : « x.webp » et « x-640.webp ». */
+export const smallPath = (path: string) => path.replace(/\.webp$/, "-640.webp");
+
+/** Lire une image coûte du calcul : pas plus de 60 par heure et par compte. */
+export const mayUpload = (userId: string) => withinLimit("pictures", userId, 60, 60 * 60);
+
+export async function storePicture(eventId: string, picture: Buffer) {
+  const path = await store("events", eventId, "picture", picture, "image/webp");
+  const small = await sharp(picture).resize(640).webp({ quality: 74 }).toBuffer();
+  const { error } = await serviceClient().storage.from("events").upload(smallPath(path), small, { contentType: "image/webp" });
+  if (error) throw error;
+  return path;
+}
 
 const SIGNATURES: [type: string, start: string][] = [
   ["application/pdf", "%PDF-"],
@@ -48,7 +61,9 @@ export async function store(bucket: "avatars" | "events", folder: string, kind: 
 }
 
 export async function removeFiles(bucket: "avatars" | "events", paths: (string | null | undefined)[]) {
-  const list = paths.filter((path): path is string => Boolean(path));
+  const list = paths
+    .filter((path): path is string => Boolean(path))
+    .flatMap((path) => (bucket === "events" && path.endsWith(".webp") ? [path, smallPath(path)] : [path]));
   if (list.length === 0) return;
   const { error } = await serviceClient().storage.from(bucket).remove(list);
   if (error) console.error("Fichiers non effacés :", error.message);
