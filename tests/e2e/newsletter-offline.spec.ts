@@ -36,9 +36,18 @@ test("newsletter : inscription confirmée par e-mail, lien à usage unique, dés
 });
 
 test("sans connexion, une page l'explique ; au retour, le site revient", async ({ page, context }) => {
+  const problems: string[] = [];
+  page.on("console", (message) => message.type() !== "log" && problems.push(message.text()));
+  page.on("pageerror", (error) => problems.push(error.message));
   await page.goto("/");
-  await page.evaluate(() => navigator.serviceWorker.ready);
-  await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
+  // L'état est lu à répétition plutôt qu'attendu : en cas d'échec, le test dit où l'installation s'est arrêtée.
+  const state = () =>
+    page.evaluate(async () => {
+      const found = await navigator.serviceWorker.getRegistration();
+      if (!found) return "absent";
+      return navigator.serviceWorker.controller ? "prêt" : `installing ${found.installing?.state}, active ${found.active?.state}`;
+    });
+  await expect.poll(async () => [await state(), ...problems].join(" | "), { timeout: 10_000 }).toBe("prêt");
   await context.setOffline(true);
   await page.goto("/group/all");
   await expect(page.getByRole("heading", { name: "You are offline" })).toBeVisible();
