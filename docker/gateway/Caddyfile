@@ -16,8 +16,7 @@
 	}
 	@realtime path /realtime/v1/websocket /realtime/v1/websocket/*
 	handle @realtime {
-		uri strip_prefix /realtime/v1
-		rewrite * /socket{uri}
+		uri replace /realtime/v1/ /socket/ 1
 		reverse_proxy realtime:4000 {
 			header_up Host realtime-dev.supabase-realtime
 		}

@@ -1,4 +1,4 @@
-<p align="center"><img src="https://openmeet-272514.web.app/logo.svg" width="150"></p>
+<p align="center"><img src="public/logo.svg" width="150"></p>
 
 <!-- <p align="center">
 <a href="https://github.com/floriaaan/openmeet"><img src="https://badgen.net/github/status/floriaaan/openmeet" alt="Build Status"></a>
@@ -15,6 +15,35 @@ OpenMeet is a tool for creating groups and events around a well-defined theme, a
 OpenMeet is accessible and powerful.   
 We are developing OpenMeet in order to offer a free and open-source alternative to the Meetup application.
 
+
+## Install on your own server
+
+You need Docker with Compose, a domain name, and a reverse proxy that handles HTTPS. Everything uses about 0.5 GB of memory at rest for now, 2 GB of memory is a comfortable minimum.
+
+```sh
+git clone https://github.com/floriaaan/openmeet.git && cd openmeet
+docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/w" -w /w node:22-alpine node scripts/init-env.mjs
+# Edit .env: set SITE_URL, ADMIN_EMAIL and the SMTP settings
+docker compose up -d --build
+```
+
+- Point your reverse proxy to `127.0.0.1:8080`. It must forward `Host`, `X-Forwarded-For`, `X-Forwarded-Proto` and WebSocket connections.
+- Sign up with the address in `ADMIN_EMAIL`, then run `docker compose up -d` again: this account becomes an admin.
+- Back up the database with `docker compose exec db pg_dump -U postgres -h localhost postgres > backup.sql`, the `storage-data` volume and the `.env` file.
+- Update with `git pull && docker compose up -d --build`. The database is migrated at startup.
+- `docker compose --profile studio up -d` starts a database console on `127.0.0.1:3001`. It has full access: never expose it.
+
+## Development
+
+```sh
+yarn install
+node scripts/init-env.mjs
+docker compose -p openmeet-test -f docker-compose.yml -f docker-compose.test.yml up -d --wait db auth rest realtime storage gateway mailpit
+docker compose -p openmeet-test -f docker-compose.yml -f docker-compose.test.yml run --rm migrate
+yarn test
+```
+
+See [STANDARDS.md](STANDARDS.md) for the quality, security and performance targets.
 
 ## OpenMeet Sponsors
 

@@ -27,7 +27,13 @@ jobs:
       - run: yarn install --frozen-lockfile
       - run: yarn typecheck
       - run: yarn lint
+      - name: Start a throwaway database
+        run: |
+          node scripts/init-env.mjs
+          docker compose -p openmeet-test -f docker-compose.yml -f docker-compose.test.yml up -d --wait db auth rest realtime storage gateway mailpit
+          docker compose -p openmeet-test -f docker-compose.yml -f docker-compose.test.yml run --rm migrate
       - run: yarn test
       - run: yarn build
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
+      - run: docker build -t openmeet-app .

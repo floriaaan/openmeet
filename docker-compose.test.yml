@@ -2,7 +2,7 @@
 # Ne jamais utiliser ce fichier en production : il ouvre l'accès interne à la base.
 services:
   gateway:
-    ports: ["127.0.0.1:8001:8000"]
+    ports: !override ["127.0.0.1:8001:8000", "127.0.0.1:8090:8080"]
   auth:
     environment:
       GOTRUE_SMTP_HOST: mailpit
