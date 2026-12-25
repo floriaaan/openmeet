@@ -18,7 +18,7 @@ We are developing OpenMeet in order to offer a free and open-source alternative 
 
 ## Install on your own server
 
-You need Docker with Compose, a domain name, and a reverse proxy that handles HTTPS. Everything uses about 0.5 GB of memory at rest for now, 2 GB of memory is a comfortable minimum.
+You need Docker with Compose, a domain name, and a reverse proxy that handles HTTPS. Everything uses about 1 GB of memory at rest: plan for a server with at least 2 GB.
 
 ```sh
 git clone https://github.com/floriaaan/openmeet.git && cd openmeet
@@ -28,6 +28,7 @@ docker compose up -d --build
 ```
 
 - Point your reverse proxy to `127.0.0.1:8080`. It must forward `Host`, `X-Forwarded-For`, `X-Forwarded-Proto` and WebSocket connections.
+- Video calls need two more open ports in the firewall: `7881/tcp` and `7882/udp`. Sound and images go straight to them, without the reverse proxy. If the server is on a local network without a public address, set `LIVEKIT_EXTERNAL_IP=false` in `.env`.
 - Sign up with the address in `ADMIN_EMAIL`, then run `docker compose up -d` again: this account becomes an admin.
 - Sign-in with Google, Facebook, X, Microsoft or your own OpenID Connect server (Keycloak, Authentik) is set up in `.env`. The address to declare to each provider is `<SITE_URL>/auth/v1/callback`. These buttons only appear when `EMAIL_AUTOCONFIRM=false`: with unverified addresses, somebody could sign up with your address and share your account.
 - Back up the database with `docker compose exec db pg_dump -U postgres -h localhost postgres > backup.sql`, the `storage-data` volume and the `.env` file.
@@ -39,7 +40,7 @@ docker compose up -d --build
 ```sh
 yarn install
 node scripts/init-env.mjs
-docker compose -p openmeet-test -f docker-compose.yml -f docker-compose.test.yml up -d --wait db auth rest realtime storage gateway meilisearch mailpit
+docker compose -p openmeet-test -f docker-compose.yml -f docker-compose.test.yml up -d --wait db auth rest realtime storage gateway meilisearch mailpit livekit
 docker compose -p openmeet-test -f docker-compose.yml -f docker-compose.test.yml run --rm migrate
 yarn test                                         # rules and database rights
 yarn build && npx playwright test                 # in a browser, against the test database

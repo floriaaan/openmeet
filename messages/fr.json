@@ -21,7 +21,8 @@
     "notFound": "Cette page n'existe pas",
     "notifications": "Notifications",
     "search": "Rechercher",
-    "agenda": "Votre agenda"
+    "agenda": "Votre agenda",
+    "call": "Appel vidéo : {name}"
   },
   "nav": {
     "main": "Menu principal",
@@ -478,5 +479,25 @@
     "mailText": "Vous avez demandé à recevoir la newsletter d’OpenMeet. Ce lien sert une seule fois, pendant 48 heures :",
     "mailIgnore": "Si vous n’avez rien demandé, ignorez ce message.",
     "mailLeave": "Pour effacer votre adresse :"
+  },
+  "call": {
+    "join": "Rejoindre l’appel vidéo",
+    "joining": "Connexion…",
+    "intro": "Votre navigateur demandera l’accès à la caméra et au micro. Vous pouvez venir sans.",
+    "only": "Seules les personnes qui participent à cet événement peuvent rejoindre l’appel.",
+    "over": "Cet événement est terminé, l’appel est fermé.",
+    "off": "Les appels vidéo ne sont pas disponibles sur ce site.",
+    "back": "Revenir à l’événement",
+    "mic": "Micro",
+    "camera": "Caméra",
+    "screen": "Partager mon écran",
+    "leave": "Quitter l’appel",
+    "you": "{name} (vous)",
+    "muted": "Micro coupé",
+    "sharing": "Écran de {name}",
+    "people": "Personnes dans l’appel",
+    "denied": "Le navigateur n’a pas donné accès à cet appareil.",
+    "lost": "L’appel a été coupé.",
+    "failed": "L’appel n’a pas pu démarrer. Réessayez, ou changez de réseau."
   }
 }

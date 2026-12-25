@@ -19,6 +19,8 @@
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.121.0",
     "gray-matter": "4.0.3",
+    "livekit-client": "2.26.3",
+    "livekit-server-sdk": "2.21.0",
     "next": "16.5.3",
     "next-intl": "4.17.5",
     "next-mdx-remote": "6.0.0",

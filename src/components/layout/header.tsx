@@ -35,7 +35,7 @@ export async function Header() {
           <Icon name="search" />
           <span className="sr-only">{t("search")}</span>
         </Link>
-        {viewer ? <AccountMenu viewer={viewer} /> : <ButtonLink href="/auth">{t("signIn")}</ButtonLink>}
+        {viewer ? <AccountMenu viewer={viewer} /> : <ButtonLink href="/auth" className="px-3 whitespace-nowrap sm:px-5">{t("signIn")}</ButtonLink>}
       </div>
     </header>
   );

@@ -16,6 +16,7 @@ import { Icon } from "@/components/ui/icon";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { getPathname, Link } from "@/i18n/navigation";
 import type { Category } from "@/lib/categories";
+import { callAccess } from "@/lib/server/call";
 import { getEvent, listParticipants, myPlaceAt } from "@/lib/server/queries";
 import { getViewer } from "@/lib/server/viewer";
 
@@ -31,8 +32,9 @@ export default async function EventPage({ params }: Props) {
   const event = await getEvent((await params).slug);
   if (!event) notFound();
   const viewer = await getViewer();
-  const [t, categories, place, format, locale, mine, participants] = await Promise.all([
+  const [t, call, categories, place, format, locale, mine, participants] = await Promise.all([
     getTranslations("event"),
+    getTranslations("call"),
     getTranslations("categories"),
     getTranslations("place"),
     getFormatter(),
@@ -46,6 +48,7 @@ export default async function EventPage({ params }: Props) {
   const sameDay = ends && show(ends, { dateStyle: "short" }) === show(starts, { dateStyle: "short" });
   const isOver = (ends ?? starts) < new Date();
   const picture = eventPicture(event);
+  const hasCall = viewer && mine && (await callAccess(event, viewer)) === "open";
   const canEdit = mine?.isOrganizer || viewer?.isAdmin;
 
   return (
@@ -153,6 +156,12 @@ export default async function EventPage({ params }: Props) {
             <div className="mt-3"><PersonLink person={event.host} /></div>
           </Block>
           <div className="flex flex-wrap gap-3">
+            {hasCall && (
+              <ButtonLink href={`/event/${event.slug}/call`} tone="event">
+                <Icon name="video" size={20} />
+                {call("join")}
+              </ButtonLink>
+            )}
             {canEdit && <ButtonLink href={`/event/${event.slug}/edit`} tone="event">{t("edit")}</ButtonLink>}
             {viewer && <ReportDialog target={{ event_id: event.id }} />}
           </div>

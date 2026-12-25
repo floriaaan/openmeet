@@ -22,6 +22,7 @@ OpenMeet is free software. This site is run by the person or organization that i
 
 - **Address search** sends the text you type to OpenStreetMap, through our server, without your identity.
 - **Maps** load images from CARTO, which then receives your IP address. A map loads only when you ask for it.
+- **Video calls** go through this site’s own server. Nothing is recorded.
 - **Signing in** with Google, Facebook, X, Microsoft or another provider sends you to that service, under its own policy.
 
 There is no advertising and no audience tracking.

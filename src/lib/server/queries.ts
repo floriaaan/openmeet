@@ -131,7 +131,7 @@ export const getEvent = cache(async (slug: string) => {
 });
 export type Event = NonNullable<Awaited<ReturnType<typeof getEvent>>>;
 
-export async function myPlaceAt(eventId: string, groupId: string, userId: string) {
+export const myPlaceAt = cache(async (eventId: string, groupId: string, userId: string) => {
   const db = await supabase();
   const [participation, favorite, organizer] = await Promise.all([
     db.from("event_participants").select("event_id").eq("event_id", eventId).eq("user_id", userId).maybeSingle(),
@@ -143,7 +143,7 @@ export async function myPlaceAt(eventId: string, groupId: string, userId: string
     isFavorite: favorite.data !== null,
     isOrganizer: organizer.data !== null,
   };
-}
+});
 
 export async function listParticipants(eventId: string, size = 48) {
   const { data } = await (await supabase())

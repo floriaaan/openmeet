@@ -31,6 +31,8 @@ services:
       TIME_ZONE: ${TIME_ZONE:-}
       NOMINATIM_URL: ${NOMINATIM_URL:-}
       MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:-}
@@ -224,6 +226,25 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+
+  livekit:
+    <<: *defaults
+    image: livekit/livekit-server:v1.14.1
+    mem_limit: 512m
+    # Le son et l'image passent directement par ces deux ports : à ouvrir dans le pare-feu du serveur.
+    ports: ["7881:7881/tcp", "7882:7882/udp"]
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}"
+      LIVEKIT_CONFIG: |
+        port: 7880
+        rtc:
+          tcp_port: 7881
+          udp_port: 7882
+          use_external_ip: ${LIVEKIT_EXTERNAL_IP:-true}
+        room:
+          max_participants: 20
+          empty_timeout: 60
+        logging: { level: warn }
 
   # S'exécute à chaque démarrage puis s'arrête : met la base à jour.
   migrate:

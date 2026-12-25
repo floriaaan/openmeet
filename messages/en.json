@@ -21,7 +21,8 @@
     "notFound": "This page does not exist",
     "notifications": "Notifications",
     "search": "Search",
-    "agenda": "Your agenda"
+    "agenda": "Your agenda",
+    "call": "Video call: {name}"
   },
   "nav": {
     "main": "Main menu",
@@ -478,5 +479,25 @@
     "mailText": "You asked to receive the OpenMeet newsletter. This link works once, for 48 hours:",
     "mailIgnore": "If you did not ask for this, ignore this message.",
     "mailLeave": "To erase your address:"
+  },
+  "call": {
+    "join": "Join the video call",
+    "joining": "Connecting…",
+    "intro": "Your browser will ask to use your camera and microphone. You can join without them.",
+    "only": "Only the people taking part in this event can join the call.",
+    "over": "This event is over, the call is closed.",
+    "off": "Video calls are not available on this site.",
+    "back": "Back to the event",
+    "mic": "Microphone",
+    "camera": "Camera",
+    "screen": "Share my screen",
+    "leave": "Leave the call",
+    "you": "{name} (you)",
+    "muted": "Microphone off",
+    "sharing": "{name}’s screen",
+    "people": "People in the call",
+    "denied": "The browser did not give access to this device.",
+    "lost": "The call was cut off.",
+    "failed": "The call could not start. Try again, or use another network."
   }
 }

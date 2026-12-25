@@ -22,6 +22,7 @@ OpenMeet est un logiciel libre. Ce site est tenu par la personne ou l’organisa
 
 - **La recherche d’adresse** envoie le texte tapé à OpenStreetMap, en passant par notre serveur, sans votre identité.
 - **Les cartes** chargent des images depuis CARTO, qui reçoit alors votre adresse IP. Une carte ne se charge que si vous le demandez.
+- **Les appels vidéo** passent par le serveur de ce site. Rien n’est enregistré.
 - **La connexion** avec Google, Facebook, X, Microsoft ou un autre fournisseur vous envoie chez ce service, qui applique ses propres règles.
 
 Il n’y a ni publicité ni mesure d’audience.

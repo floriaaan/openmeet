@@ -15,6 +15,12 @@
 	handle_path /storage/v1/* {
 		reverse_proxy storage:5000
 	}
+	# Entrée dans un appel vidéo ; l'administration du service vidéo reste fermée.
+	@livekit path /livekit/rtc /livekit/rtc/*
+	handle @livekit {
+		uri strip_prefix /livekit
+		reverse_proxy livekit:7880
+	}
 	@realtime path /realtime/v1/websocket /realtime/v1/websocket/*
 	handle @realtime {
 		uri replace /realtime/v1/ /socket/ 1

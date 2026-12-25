@@ -33,7 +33,7 @@ createServer((request, response) => {
 }).listen(3999, "127.0.0.1");
 // Comme la passerelle en production : fichiers publics et messages en direct sur la même adresse que le site.
 const GATEWAY = 8090;
-const portOf = (url) => (/^\/(storage|realtime)\/v1\//.test(url) ? GATEWAY : 3002);
+const portOf = (url) => (/^\/(storage\/v1|realtime\/v1|livekit)\//.test(url) ? GATEWAY : 3002);
 createServer((request, response) => {
   const forward = httpRequest(
     { host: "127.0.0.1", port: portOf(request.url), path: request.url, method: request.method, headers: request.headers },
