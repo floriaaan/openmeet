@@ -1,0 +1,224 @@
+# OpenMeet complet. Un seul port est ouvert (HTTP_PORT), à placer derrière un proxy HTTPS.
+# Services en option : --profile studio (gestion de la base), --profile dev (faux serveur d'e-mails).
+name: openmeet
+
+x-defaults: &defaults
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  app:
+    <<: *defaults
+    build: .
+    image: openmeet-app
+    mem_limit: 512m
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      gateway: { condition: service_healthy }
+    environment:
+      SITE_URL: ${SITE_URL:?Crée le fichier .env avec scripts/init-env.mjs}
+      SUPABASE_INTERNAL_URL: http://gateway:8000
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      APP_SECRET: ${APP_SECRET}
+
+  gateway:
+    <<: *defaults
+    image: caddy:2-alpine
+    mem_limit: 128m
+    ports: ["${HTTP_PORT:-127.0.0.1:8080}:8080"]
+    volumes: ["./docker/gateway/Caddyfile:/etc/caddy/Caddyfile:ro"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  db:
+    <<: *defaults
+    image: supabase/postgres:17.6.1.136
+    # L'image change d'utilisateur au démarrage avec sudo.
+    security_opt: []
+    mem_limit: 1g
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=fatal"]
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      JWT_EXP: 3600
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - db-config:/etc/postgresql-custom
+      - ./docker/db/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:ro
+      - ./docker/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+      - ./docker/db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  auth:
+    <<: *defaults
+    image: supabase/gotrue:v2.200.0
+    mem_limit: 128m
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: ${SITE_URL}/auth/v1
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_DB_MAX_POOL_SIZE: 10
+      GOTRUE_DB_MAX_IDLE_POOL_SIZE: 10
+      GOTRUE_DB_CONN_MAX_IDLE_TIME: 1s
+      GOTRUE_SITE_URL: ${SITE_URL}
+      GOTRUE_URI_ALLOW_LIST: ${SITE_URL}/**
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_JWT_ISSUER: ${SITE_URL}/auth/v1
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      GOTRUE_PASSWORD_MIN_LENGTH: 10
+      GOTRUE_MAILER_AUTOCONFIRM: ${EMAIL_AUTOCONFIRM:-true}
+      GOTRUE_SMTP_HOST: ${SMTP_HOST:-}
+      GOTRUE_SMTP_PORT: ${SMTP_PORT:-587}
+      GOTRUE_SMTP_USER: ${SMTP_USER:-}
+      GOTRUE_SMTP_PASS: ${SMTP_PASS:-}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_FROM:-no-reply@localhost}
+      GOTRUE_SMTP_SENDER_NAME: OpenMeet
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:9999/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  rest:
+    <<: *defaults
+    image: postgrest/postgrest:v14.18
+    mem_limit: 128m
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_EXTRA_SEARCH_PATH: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_MAX_ROWS: 1000
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+
+  realtime:
+    <<: *defaults
+    image: supabase/realtime:v2.190.20
+    mem_limit: 512m
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      PORT: 4000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: supabase_admin
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: postgres
+      DB_AFTER_CONNECT_QUERY: SET search_path TO _realtime
+      DB_ENC_KEY: ${REALTIME_ENC_KEY}
+      API_JWT_SECRET: ${JWT_SECRET}
+      METRICS_JWT_SECRET: ${JWT_SECRET}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      ERL_AFLAGS: -proto_dist inet_tcp
+      GEN_RPC_SOCKET_IP: 127.0.0.1
+      CLUSTER_STRATEGIES: ""
+      RLIMIT_NOFILE: "10000"
+      APP_NAME: realtime
+      SEED_SELF_HOST: "true"
+      RUN_JANITOR: "true"
+      DISABLE_HEALTHCHECK_LOGGING: "true"
+
+  storage:
+    <<: *defaults
+    image: supabase/storage-api:v1.112.8
+    mem_limit: 256m
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      ANON_KEY: ${ANON_KEY}
+      SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      FILE_SIZE_LIMIT: 5242880
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      GLOBAL_S3_BUCKET: openmeet
+      TENANT_ID: openmeet
+      REGION: local
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+    volumes: ["storage-data:/var/lib/storage"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:5000/status"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # S'exécute à chaque démarrage puis s'arrête : met la base à jour.
+  migrate:
+    image: supabase/postgres:17.6.1.136
+    restart: "no"
+    entrypoint: ["/bin/sh", "/migrate.sh"]
+    depends_on:
+      auth: { condition: service_healthy }
+      storage: { condition: service_healthy }
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: postgres
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+    volumes:
+      - ./docker/db/migrate.sh:/migrate.sh:ro
+      - ./supabase/migrations:/migrations:ro
+
+  studio:
+    <<: *defaults
+    profiles: [studio]
+    image: supabase/studio:2026.12.21-sha-0ceff90
+    mem_limit: 768m
+    # Donne tous les droits sur la base : accessible depuis le serveur seulement.
+    ports: ["127.0.0.1:3001:3000"]
+    environment:
+      HOSTNAME: 0.0.0.0
+      STUDIO_PG_META_URL: http://meta:8080
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      SUPABASE_URL: http://gateway:8000
+      SUPABASE_PUBLIC_URL: ${SITE_URL}
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      NEXT_PUBLIC_ENABLE_LOGS: "false"
+
+  meta:
+    <<: *defaults
+    profiles: [studio]
+    image: supabase/postgres-meta:v1.1.1
+    mem_limit: 256m
+    environment:
+      PG_META_PORT: 8080
+      PG_META_DB_HOST: db
+      PG_META_DB_PASSWORD: ${POSTGRES_PASSWORD}
+
+  mailpit:
+    <<: *defaults
+    profiles: [dev]
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:8025:8025"]
+
+volumes:
+  db-data:
+  db-config:
+  storage-data:

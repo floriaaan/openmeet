@@ -1,0 +1,51 @@
+{
+	admin off
+	auto_https off
+	servers {
+		# Le proxy HTTPS placé devant transmet l'adresse et le protocole du visiteur.
+		trusted_proxies static private_ranges
+	}
+}
+
+(services) {
+	handle_path /auth/v1/* {
+		reverse_proxy auth:9999
+	}
+	handle_path /storage/v1/* {
+		reverse_proxy storage:5000
+	}
+	@realtime path /realtime/v1/websocket /realtime/v1/websocket/*
+	handle @realtime {
+		uri strip_prefix /realtime/v1
+		rewrite * /socket{uri}
+		reverse_proxy realtime:4000 {
+			header_up Host realtime-dev.supabase-realtime
+		}
+	}
+}
+
+# Port public : le site, plus les seuls services utiles au navigateur.
+:8080 {
+	@forbidden {
+		path /rest/v1/* /auth/v1/admin/* /storage/v1/* /realtime/v1/api/*
+		not path /storage/v1/object/public/avatars/*
+	}
+	handle @forbidden {
+		respond 404
+	}
+	import services
+	handle {
+		reverse_proxy app:3000
+	}
+}
+
+# Port interne, réservé au serveur du site.
+:8000 {
+	import services
+	handle_path /rest/v1/* {
+		reverse_proxy rest:3000
+	}
+	handle /health {
+		respond 200
+	}
+}
