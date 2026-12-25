@@ -22,8 +22,10 @@ export async function listMessages(conversationId: string, range: { before?: num
     .eq("conversation_id", conversationId);
   if (range.before) query = query.lt("id", range.before);
   if (range.after) query = query.gt("id", range.after);
-  const { data } = await query.order("id", { ascending: false }).limit(PAGE_SIZE);
-  return (data ?? []).reverse();
+  // Après une coupure, on reprend au premier message manqué : le navigateur redemande tant qu'il en reste.
+  const forward = range.after !== undefined;
+  const { data } = await query.order("id", { ascending: forward }).limit(PAGE_SIZE);
+  return forward ? (data ?? []) : (data ?? []).reverse();
 }
 export type Message = Awaited<ReturnType<typeof listMessages>>[number];
 

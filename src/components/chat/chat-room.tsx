@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import { listen } from "@/lib/realtime";
 import type { Message } from "@/lib/server/chat";
 
-type Labels = Record<"message" | "send" | "older" | "delete" | "deleted" | "offline" | "report", string>;
+type Labels = Record<"message" | "send" | "older" | "delete" | "deleted" | "left" | "offline" | "report", string>;
 type Props = {
   viewer: string;
   conversation: string;
@@ -41,11 +41,17 @@ export function ChatRoom({ viewer, conversation, initial, pageSize, names, label
 
   useEffect(() => {
     const load = async () => {
-      const response = await fetch(`/api/chat/${conversation}/messages${lastRef.current ? `?after=${lastRef.current}` : ""}`);
-      if (response.ok) {
-        const missed: Message[] = await response.json();
-        setMessages((current) => merge(current, missed));
-      }
+      let after = lastRef.current;
+      let missed: Message[];
+      do {
+        const response = await fetch(`/api/chat/${conversation}/messages${after ? `?after=${after}` : ""}`);
+        if (!response.ok) return;
+        missed = await response.json();
+        const page = missed;
+        setMessages((current) => merge(current, page));
+        if (!after) return;
+        after = missed.at(-1)?.id ?? after;
+      } while (missed.length === pageSize);
     };
     return listen(
       viewer,
@@ -60,7 +66,7 @@ export function ChatRoom({ viewer, conversation, initial, pageSize, names, label
         },
       },
     );
-  }, [viewer, conversation]);
+  }, [viewer, conversation, pageSize]);
 
   const send = async (event?: FormEvent) => {
     event?.preventDefault();
@@ -103,7 +109,7 @@ export function ChatRoom({ viewer, conversation, initial, pageSize, names, label
           return (
             <div key={message.id} className={cn("flex max-w-[85%] flex-col", mine ? "items-end self-end" : "items-start self-start", !sameAuthor && "mt-3")}>
               {!mine && !sameAuthor && (
-                <p className="mb-1 font-bold">{(message.sender_id && names[message.sender_id]) || labels.deleted}</p>
+                <p className="mb-1 font-bold">{message.sender_id ? (names[message.sender_id] ?? labels.left) : labels.deleted}</p>
               )}
               <p className={cn("px-4 py-2.5 wrap-anywhere whitespace-pre-wrap", mine ? "bg-chat-fill text-chat-ink" : "bg-panel")}>{message.content}</p>
               <p className="mt-0.5 flex items-center gap-3 text-sm text-muted">

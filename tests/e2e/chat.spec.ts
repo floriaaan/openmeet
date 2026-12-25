@@ -1,4 +1,37 @@
+import { addMessages } from "./data";
 import { createEvent, createGroup, expect, expectAccessible, test } from "./fixtures";
+
+test("après une longue coupure, aucun message ne manque", async ({ signedUp }) => {
+  const suffix = Math.random().toString(36).slice(2, 8);
+  const [lea, tom] = await Promise.all([signedUp(`Léa ${suffix}`), signedUp(`Tom ${suffix}`)]);
+  const group = await createGroup(lea, `Coupure ${suffix}`);
+  await tom.goto(group);
+  await tom.getByRole("button", { name: "Join the group" }).click();
+  await expect(tom.getByText("2 members")).toBeVisible();
+  await lea.goto("/chat/new");
+  await lea.getByLabel("To").fill(`tom ${suffix}`);
+  await lea.getByRole("button", { name: `Tom ${suffix}` }).click();
+  await lea.getByLabel("Your message").fill("n°0");
+  await lea.getByRole("button", { name: "Start the chat" }).click();
+  await expect(lea.getByRole("log")).toContainText("n°0");
+  const id = lea.url().split("/").pop()!;
+  const messages = (query = "") => tom.request.get(`/api/chat/${id}/messages${query}`).then((answer) => answer.json());
+  const [first] = await messages();
+  await addMessages(id, 80);
+  const page = await messages(`?after=${first.id}`);
+  expect(page).toHaveLength(50);
+  expect(page[0].content).toBe("manqué 1");
+  const rest = await messages(`?after=${page.at(-1).id}`);
+  expect(rest.map((message: { content: string }) => message.content).at(-1)).toBe("manqué 80");
+  expect(rest).toHaveLength(30);
+
+  // Une personne partie n'est pas un compte supprimé.
+  await lea.getByRole("button", { name: "Leave the chat" }).click();
+  await lea.getByRole("dialog").getByRole("button", { name: "Leave the chat" }).click();
+  await expect(lea).toHaveURL("/chat");
+  await tom.goto(`/chat/${id}`);
+  await expect(tom.getByText("Left the chat").first()).toBeVisible();
+});
 
 test("deux personnes d'un même groupe se parlent en direct", async ({ signedUp }) => {
   const suffix = Math.random().toString(36).slice(2, 8);

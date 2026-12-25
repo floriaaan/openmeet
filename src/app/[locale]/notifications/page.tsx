@@ -27,16 +27,18 @@ export default async function NotificationsPage() {
     getTranslations("pages"), getTranslations("notifications"), getFormatter(), myNotifications(),
   ]);
   const now = new Date();
+  // Un groupe devenu invisible n'a plus de nom à montrer ni de page à ouvrir.
+  const shown = notifications.filter(({ kind, group, event }) => kind === "message" || group || event);
   return (
     <PageShell narrow title={pages("notifications")}>
-      {notifications.length === 0 && <EmptyState title={t("none")} text={t("noneText")} />}
+      {shown.length === 0 && <EmptyState title={t("none")} text={t("noneText")} />}
       {notifications.some(({ read_at }) => !read_at) && (
         <ActionForm action={markAllRead} className="mb-5">
           <SubmitButton tone="outline">{t("readAll")}</SubmitButton>
         </ActionForm>
       )}
       <ul>
-        {notifications.map((notification) => (
+        {shown.map((notification) => (
           <li key={notification.id} className="border-t-2 border-line">
             <form action={openNotification.bind(null, notification.id, linkOf(notification))}>
               <button

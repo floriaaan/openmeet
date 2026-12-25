@@ -52,7 +52,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
           locale={locale}
           names={Object.fromEntries(conversation.members.map((person) => [person.id, person.full_name]))}
           labels={{
-            message: t("message"), send: t("send"), older: t("older"), delete: t("delete"), deleted: t("deleted"), offline: t("offline"),
+            message: t("message"), send: t("send"), older: t("older"), delete: t("delete"), deleted: t("deleted"), left: t("left"), offline: t("offline"),
             report: report("open"),
           }}
         />

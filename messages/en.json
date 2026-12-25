@@ -346,7 +346,8 @@
     "noContact": "Nobody in your groups has this name.",
     "removePerson": "Remove {name}",
     "start": "Start the chat",
-    "write": "Write"
+    "write": "Write",
+    "left": "Left the chat"
   },
   "notifications": {
     "none": "Nothing new.",
