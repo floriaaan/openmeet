@@ -10,9 +10,11 @@ for file in /migrations/*.sql; do
     run --single-transaction -f "$file" -c "insert into migrations.applied (name) values ('$name')" > /dev/null
   fi
 done
+# Premier admin seulement : ensuite, les admins se gèrent dans le site, et un retrait reste un retrait.
 if [ -n "${ADMIN_EMAIL:-}" ]; then
   run -v email="$ADMIN_EMAIL" <<'SQL'
-insert into public.app_admins (user_id) select id from auth.users where lower(email) = lower(:'email') on conflict do nothing;
+insert into public.app_admins (user_id) select id from auth.users where lower(email) = lower(:'email')
+  and email_confirmed_at is not null and not exists (select 1 from public.app_admins) on conflict do nothing;
 SQL
 fi
 echo "base à jour"

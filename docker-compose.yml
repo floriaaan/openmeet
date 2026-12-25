@@ -49,7 +49,7 @@ services:
     mem_limit: 128m
     ports: ["${HTTP_PORT:-127.0.0.1:8080}:8080"]
     volumes:
-      - ./docker/gateway/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./docker/gateway:/etc/caddy:ro
       - ./docker/emails:/srv/emails:ro
     healthcheck:
       test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8000/health"]
@@ -113,6 +113,8 @@ services:
       GOTRUE_SMTP_PASS: ${SMTP_PASS:-}
       GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_FROM:-no-reply@localhost}
       GOTRUE_SMTP_SENDER_NAME: OpenMeet
+      # E-mails de compte par heure, pour tout le site : le réglage d'origine (30) bloquerait vite les inscriptions.
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: ${EMAIL_HOURLY_LIMIT:-300}
       GOTRUE_MAILER_OTP_EXP: 3600
       GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://gateway:8000/emails/confirmation.html
       GOTRUE_MAILER_TEMPLATES_RECOVERY: http://gateway:8000/emails/recovery.html
