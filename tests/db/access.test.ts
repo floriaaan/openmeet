@@ -378,3 +378,20 @@ describe("suppression de compte", () => {
     expect(await ok(service.from("profiles").select("id").eq("id", leaving.id))).toEqual([]);
   });
 });
+
+describe("liste des discussions", () => {
+  it("ne montre que les siennes, et le dernier message depuis son arrivée", async () => {
+    const [a, b, c] = await Promise.all([createUser("Ada"), createUser("Bob"), createUser("Cléo")]);
+    const group = await ok(a.client.from("groups").insert({ name: "Discussion" }).select("id, slug").single());
+    await ok(b.client.rpc("join_group", { group_slug: group.slug }));
+    const id = await ok(a.client.rpc("start_conversation", { member_ids: [b.id], first_message: "Bonjour" }));
+    const again = await ok(b.client.rpc("start_conversation", { member_ids: [a.id], first_message: "Re" }));
+    expect(again).toBe(id);
+    const list = (await ok(b.client.rpc("my_conversations"))) as { last_message: string; members: { id: string }[] }[];
+    expect(list).toHaveLength(1);
+    expect(list[0]!.last_message).toBe("Re");
+    expect(list[0]!.members.map((person) => person.id)).toEqual([a.id]);
+    expect(await ok(c.client.rpc("my_conversations"))).toEqual([]);
+    expect(await denied(visitor.rpc("my_conversations"))).toBe(true);
+  });
+});

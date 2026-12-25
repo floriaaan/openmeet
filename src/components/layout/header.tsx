@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { getViewer, type Viewer } from "@/lib/server/viewer";
 import { Logo } from "./logo";
 import { NavLink } from "./nav-link";
+import { UnreadBadge } from "./unread-badge";
 
 const SECTIONS = [
   { key: "groups", href: "/group/all", section: "/group", icon: "groups" },
@@ -54,6 +55,11 @@ async function AccountMenu({ viewer }: { viewer: Viewer }) {
           {t("createEvent")}
         </Link>
       </div>
+      <Link href="/notifications" className="relative inline-flex size-12 items-center justify-center hover:bg-panel">
+        <Icon name="bell" />
+        <span className="sr-only">{t("notifications")}</span>
+        <UnreadBadge initial={viewer.unread} label={t("unread", { count: 2 }).replace("2", "#")} />
+      </Link>
       <button type="button" popoverTarget="account-menu" className="p-1">
         <span className="sr-only">{t("account")}</span>
         <Avatar name={viewer.name} path={viewer.avatar} />

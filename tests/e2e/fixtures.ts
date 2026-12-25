@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { test as base, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test as base, type Page } from "@playwright/test";
 
 export const PASSWORD = "un mot de passe solide";
 export const uniqueEmail = () => `${randomUUID()}@test.invalid`;
@@ -26,7 +27,7 @@ export const test = base.extend<{ signedUp: (name: string) => Promise<Page> }>({
     await Promise.all(pages.map((page) => page.context().close()));
   },
 });
-export { expect } from "@playwright/test";
+export { expect };
 
 /** Une date dans quelques jours, au format du champ « date et heure ». */
 export const inDays = (days: number, time = "19:30") => `${new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10)}T${time}`;
@@ -49,4 +50,11 @@ export async function createEvent(page: Page, group: string, name: string, days 
   await page.getByRole("button", { name: "Propose an event" }).click();
   await page.getByRole("heading", { level: 1, name }).waitFor();
   return new URL(page.url()).pathname;
+}
+
+/** Aucun défaut d'accessibilité grave ou critique. */
+export async function expectAccessible(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  const serious = violations.filter(({ impact }) => impact === "serious" || impact === "critical");
+  expect(serious.map((v) => `${v.id} : ${v.nodes.map((n) => n.html).join(" | ")}`)).toEqual([]);
 }

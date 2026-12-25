@@ -18,7 +18,8 @@
     "adminSecurity": "Security and privacy",
     "adminSettings": "Settings",
     "adminThemes": "Themes",
-    "notFound": "This page does not exist"
+    "notFound": "This page does not exist",
+    "notifications": "Notifications"
   },
   "nav": {
     "main": "Main menu",
@@ -37,7 +38,9 @@
     "create": "Create",
     "createGroup": "A group",
     "createEvent": "An event",
-    "search": "Search"
+    "search": "Search",
+    "notifications": "Notifications",
+    "unread": "{count, plural, one {# new} other {# new}}"
   },
   "footer": {
     "pitch": "OpenMeet helps people form groups and meet in person. It is free and open source.",
@@ -309,5 +312,42 @@
     "details": "Tell us more",
     "send": "Send the report",
     "sent": "Thank you. An administrator will look at it."
+  },
+  "chat": {
+    "new": "New chat",
+    "list": "Your chats",
+    "empty": "No chat yet.",
+    "emptyText": "Write to someone from one of your groups.",
+    "choose": "Choose a chat to read it.",
+    "signInText": "You need an account to write to the people in your groups.",
+    "unread": "New message",
+    "you": "You: {text}",
+    "alone": "Everyone has left",
+    "deleted": "Deleted account",
+    "message": "Your message",
+    "send": "Send",
+    "older": "Show older messages",
+    "delete": "Delete my message",
+    "offline": "Connection lost. New messages will appear when it comes back.",
+    "leave": "Leave the chat",
+    "leaveText": "You will no longer see its messages.",
+    "options": "Options",
+    "back": "All chats",
+    "to": "To",
+    "toHint": "Type at least two letters of a name. Only people in your groups appear.",
+    "noContact": "Nobody in your groups has this name.",
+    "removePerson": "Remove {name}",
+    "start": "Start the chat",
+    "write": "Write"
+  },
+  "notifications": {
+    "none": "Nothing new.",
+    "noneText": "Requests, participations and messages will appear here.",
+    "readAll": "Mark all as read",
+    "unread": "New",
+    "event_participation": "<b>{actor}</b> is coming to <b>{target}</b>",
+    "message": "<b>{actor}</b> wrote to you",
+    "group_request": "<b>{actor}</b> asks to join <b>{target}</b>",
+    "group_accepted": "You are now a member of <b>{target}</b>"
   }
 }

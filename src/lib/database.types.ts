@@ -864,6 +864,18 @@ export type Database = {
         Returns: undefined
       }
       leave_group: { Args: { target_group: string }; Returns: undefined }
+      my_conversations: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_by: string
+          id: string
+          is_unread: boolean
+          last_message: string
+          last_message_at: string
+          last_sender_id: string
+          members: Json
+        }[]
+      }
       remove_member: {
         Args: { target_group: string; target_user: string }
         Returns: undefined

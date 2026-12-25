@@ -1,15 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
 import sharp from "sharp";
-import { createEvent, createGroup, expect, inDays, test } from "./fixtures";
+import { createEvent, createGroup, expect, expectAccessible, inDays, test } from "./fixtures";
 
 const unique = (label: string) => `${label} ${Math.random().toString(36).slice(2, 8)}`;
-
-async function expectAccessible(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  const serious = violations.filter(({ impact }) => impact === "serious" || impact === "critical");
-  expect(serious.map((v) => `${v.id} : ${v.nodes.map((n) => n.html).join(" | ")}`)).toEqual([]);
-}
 
 test("groupe public : création, adhésion, départ, réglages réservés aux organisateurs", async ({ signedUp }) => {
   const [owner, member] = await Promise.all([signedUp("Olga Propriétaire"), signedUp("Marc Membre")]);
@@ -189,7 +181,7 @@ test("listes : filtre par catégorie, par jour et par distance", async ({ page, 
   await createEvent(owner, group, event, 9);
 
   await page.goto("/group/all");
-  await page.getByRole("link", { name: "Food" }).click();
+  await page.getByRole("link", { name: "Food", exact: true }).click();
   await expect(page).toHaveURL(/category=food/);
   await expect(page.getByText(name)).toHaveCount(0);
 

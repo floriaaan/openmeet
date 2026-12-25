@@ -18,7 +18,8 @@
     "adminSecurity": "Sécurité et confidentialité",
     "adminSettings": "Réglages",
     "adminThemes": "Thèmes",
-    "notFound": "Cette page n'existe pas"
+    "notFound": "Cette page n'existe pas",
+    "notifications": "Notifications"
   },
   "nav": {
     "main": "Menu principal",
@@ -37,7 +38,9 @@
     "create": "Créer",
     "createGroup": "Un groupe",
     "createEvent": "Un événement",
-    "search": "Rechercher"
+    "search": "Rechercher",
+    "notifications": "Notifications",
+    "unread": "{count, plural, one {# nouvelle} other {# nouvelles}}"
   },
   "footer": {
     "pitch": "OpenMeet aide à former des groupes et à se retrouver pour de vrai. C’est libre et gratuit.",
@@ -309,5 +312,42 @@
     "details": "Précisez",
     "send": "Envoyer le signalement",
     "sent": "Merci. Un administrateur va regarder."
+  },
+  "chat": {
+    "new": "Nouvelle discussion",
+    "list": "Vos discussions",
+    "empty": "Aucune discussion pour l’instant.",
+    "emptyText": "Écrivez à une personne de l’un de vos groupes.",
+    "choose": "Choisissez une discussion pour la lire.",
+    "signInText": "Il faut un compte pour écrire aux personnes de vos groupes.",
+    "unread": "Nouveau message",
+    "you": "Vous : {text}",
+    "alone": "Tout le monde est parti",
+    "deleted": "Compte supprimé",
+    "message": "Votre message",
+    "send": "Envoyer",
+    "older": "Voir les messages plus anciens",
+    "delete": "Effacer mon message",
+    "offline": "Connexion perdue. Les nouveaux messages arriveront à son retour.",
+    "leave": "Quitter la discussion",
+    "leaveText": "Vous ne verrez plus ses messages.",
+    "options": "Options",
+    "back": "Toutes les discussions",
+    "to": "À",
+    "toHint": "Tapez au moins deux lettres d’un nom. Seules les personnes de vos groupes apparaissent.",
+    "noContact": "Personne ne porte ce nom dans vos groupes.",
+    "removePerson": "Retirer {name}",
+    "start": "Commencer la discussion",
+    "write": "Écrire"
+  },
+  "notifications": {
+    "none": "Rien de nouveau.",
+    "noneText": "Les demandes, participations et messages arriveront ici.",
+    "readAll": "Tout marquer comme lu",
+    "unread": "Nouveau",
+    "event_participation": "<b>{actor}</b> participe à <b>{target}</b>",
+    "message": "<b>{actor}</b> vous a écrit",
+    "group_request": "<b>{actor}</b> demande à entrer dans <b>{target}</b>",
+    "group_accepted": "Vous êtes maintenant membre de <b>{target}</b>"
   }
 }
