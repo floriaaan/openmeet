@@ -256,7 +256,8 @@
     "deleteTitle": "Delete the group",
     "deleteText": "The group, its events and its member list are erased for good.",
     "inviteRevoke": "Cancel all links",
-    "inviteRevoked": "The links no longer work."
+    "inviteRevoked": "The links no longer work.",
+    "showAll": "Show all"
   },
   "event": {
     "participants": "{count, plural, =0 {No one yet} one {# participant} other {# participants}}",
@@ -306,7 +307,8 @@
     "deleteTitle": "Delete the event",
     "deleteText": "The event and its list of participants are erased for good.",
     "signInText": "You need an account and a group to propose an event.",
-    "needGroup": "Events belong to a group. Start yours first."
+    "needGroup": "Events belong to a group. Start yours first.",
+    "showEveryone": "Show everyone"
   },
   "report": {
     "open": "Report",
@@ -347,7 +349,8 @@
     "removePerson": "Remove {name}",
     "start": "Start the chat",
     "write": "Write",
-    "left": "Left the chat"
+    "left": "Left the chat",
+    "aloneText": "Everyone else has left this chat. You can still read it."
   },
   "notifications": {
     "none": "Nothing new.",

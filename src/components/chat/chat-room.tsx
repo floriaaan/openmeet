@@ -17,12 +17,14 @@ type Props = {
   names: Record<string, string>;
   labels: Labels;
   locale: string;
+  /** Plus personne d'autre dans la discussion : ce texte remplace le champ de saisie. */
+  closed?: string;
 };
 
 const merge = (current: Message[], incoming: Message[]) =>
   [...new Map([...current, ...incoming].map((message) => [message.id, message])).values()].sort((a, b) => a.id - b.id);
 
-export function ChatRoom({ viewer, conversation, initial, pageSize, names, labels, locale }: Props) {
+export function ChatRoom({ viewer, conversation, initial, pageSize, names, labels, locale, closed }: Props) {
   const [messages, setMessages] = useState(initial);
   const [hasOlder, setHasOlder] = useState(initial.length === pageSize);
   const [online, setOnline] = useState<boolean | null>(null);
@@ -31,36 +33,50 @@ export function ChatRoom({ viewer, conversation, initial, pageSize, names, label
   const list = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const lastId = messages.at(-1)?.id ?? 0;
-  const lastRef = useRef(lastId);
+  // Dernier message reçu sans trou. Un message envoyé pendant une coupure ne l'avance pas : il cacherait les manqués.
+  const caughtUp = useRef(lastId);
 
   useEffect(() => {
-    lastRef.current = lastId;
     list.current?.scrollTo({ top: list.current.scrollHeight });
     if (!document.hidden) void markConversationRead(conversation);
   }, [lastId, conversation]);
 
   useEffect(() => {
+    let live = false;
+    let turn = 0;
     const load = async () => {
-      let after = lastRef.current;
+      const mine = ++turn;
+      let after = caughtUp.current;
       let missed: Message[];
       do {
         const response = await fetch(`/api/chat/${conversation}/messages${after ? `?after=${after}` : ""}`);
         if (!response.ok) return;
         missed = await response.json();
         const page = missed;
+        // Une autre coupure a eu lieu entre-temps : le rattrapage suivant repart du même point.
+        if (mine !== turn) return;
         setMessages((current) => merge(current, page));
-        if (!after) return;
+        const first = after === 0;
         after = missed.at(-1)?.id ?? after;
+        caughtUp.current = Math.max(caughtUp.current, after);
+        if (first) break;
       } while (missed.length === pageSize);
+      live = true;
     };
     return listen(
       viewer,
       { table: "messages", filter: `conversation_id=eq.${conversation}` },
       {
-        insert: (row) => setMessages((current) => merge(current, [row as Message])),
+        insert: (row) => {
+          const message = row as Message;
+          if (live) caughtUp.current = Math.max(caughtUp.current, message.id);
+          setMessages((current) => merge(current, [message]));
+        },
         remove: (id) => setMessages((current) => current.filter((message) => message.id !== id)),
         ready: (ready) => {
           setOnline(ready);
+          live = false;
+          if (!ready) turn++;
           // Rattrape ce qui est arrivé pendant la connexion ou une coupure.
           if (ready) void load();
         },
@@ -130,6 +146,7 @@ export function ChatRoom({ viewer, conversation, initial, pageSize, names, label
           );
         })}
       </div>
+      {closed ? <p className="border-t-2 border-line p-4 font-semibold">{closed}</p> : (
       <form onSubmit={send} className="flex flex-wrap items-end gap-2 border-t-2 border-line p-3" data-online={online}>
         {online === false && <p role="status" className="basis-full font-semibold">{labels.offline}</p>}
         {error && <p role="alert" className="basis-full font-semibold text-danger">{error}</p>}
@@ -147,6 +164,7 @@ export function ChatRoom({ viewer, conversation, initial, pageSize, names, label
         />
         <Button type="submit" tone="chat" disabled={sending}>{labels.send}</Button>
       </form>
+      )}
     </>
   );
 }

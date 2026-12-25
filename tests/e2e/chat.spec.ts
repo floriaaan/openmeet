@@ -1,7 +1,9 @@
+import type { WebSocketRoute } from "@playwright/test";
 import { addMessages } from "./data";
 import { createEvent, createGroup, expect, expectAccessible, test } from "./fixtures";
 
 test("après une longue coupure, aucun message ne manque", async ({ signedUp }) => {
+  test.setTimeout(45_000);
   const suffix = Math.random().toString(36).slice(2, 8);
   const [lea, tom] = await Promise.all([signedUp(`Léa ${suffix}`), signedUp(`Tom ${suffix}`)]);
   const group = await createGroup(lea, `Coupure ${suffix}`);
@@ -25,12 +27,36 @@ test("après une longue coupure, aucun message ne manque", async ({ signedUp }) 
   expect(rest.map((message: { content: string }) => message.content).at(-1)).toBe("manqué 80");
   expect(rest).toHaveLength(30);
 
+  // Coupure réelle : Léa écrit avant le retour de la connexion, et ne perd rien.
+  let cut = false;
+  const sockets: WebSocketRoute[] = [];
+  await lea.routeWebSocket(/realtime/, (socket) => {
+    if (cut) return void socket.close();
+    sockets.push(socket);
+    socket.connectToServer();
+  });
+  await lea.reload();
+  await expect(lea.locator("[data-online=true]")).toBeVisible();
+  cut = true;
+  await Promise.all(sockets.map((socket) => socket.close()));
+  await expect(lea.locator("[data-online=false]")).toBeVisible();
+  await tom.goto(`/chat/${id}`);
+  await tom.getByLabel("Your message").fill("Écrit pendant la coupure");
+  await tom.getByRole("button", { name: "Send" }).click();
+  await expect(tom.getByRole("log")).toContainText("Écrit pendant la coupure");
+  await lea.getByLabel("Your message").fill("Réponse trop rapide");
+  await lea.getByRole("button", { name: "Send" }).click();
+  await expect(lea.getByRole("log")).toContainText("Réponse trop rapide");
+  cut = false;
+  await expect(lea.getByRole("log")).toContainText("Écrit pendant la coupure", { timeout: 15_000 });
+
   // Une personne partie n'est pas un compte supprimé.
   await lea.getByRole("button", { name: "Leave the chat" }).click();
   await lea.getByRole("dialog").getByRole("button", { name: "Leave the chat" }).click();
   await expect(lea).toHaveURL("/chat");
   await tom.goto(`/chat/${id}`);
   await expect(tom.getByText("Left the chat").first()).toBeVisible();
+  await expect(tom.getByText("Everyone else has left this chat")).toBeVisible();
 });
 
 test("deux personnes d'un même groupe se parlent en direct", async ({ signedUp }) => {

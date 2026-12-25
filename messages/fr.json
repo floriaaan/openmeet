@@ -256,7 +256,8 @@
     "deleteTitle": "Supprimer le groupe",
     "deleteText": "Le groupe, ses événements et sa liste de membres sont effacés pour de bon.",
     "inviteRevoke": "Annuler tous les liens",
-    "inviteRevoked": "Les liens ne marchent plus."
+    "inviteRevoked": "Les liens ne marchent plus.",
+    "showAll": "Tout afficher"
   },
   "event": {
     "participants": "{count, plural, =0 {Personne encore} one {# participant} other {# participants}}",
@@ -306,7 +307,8 @@
     "deleteTitle": "Supprimer l’événement",
     "deleteText": "L’événement et sa liste de participants sont effacés pour de bon.",
     "signInText": "Il faut un compte et un groupe pour proposer un événement.",
-    "needGroup": "Un événement appartient à un groupe. Créez d’abord le vôtre."
+    "needGroup": "Un événement appartient à un groupe. Créez d’abord le vôtre.",
+    "showEveryone": "Voir tout le monde"
   },
   "report": {
     "open": "Signaler",
@@ -347,7 +349,8 @@
     "removePerson": "Retirer {name}",
     "start": "Commencer la discussion",
     "write": "Écrire",
-    "left": "A quitté la discussion"
+    "left": "A quitté la discussion",
+    "aloneText": "Les autres participants ont quitté cette discussion. Vous pouvez encore la lire."
   },
   "notifications": {
     "none": "Rien de nouveau.",

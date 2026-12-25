@@ -36,8 +36,11 @@ export async function sendMessage(conversationId: string, text: string): Promise
     .insert({ conversation_id: conversationId, content: parsed.data })
     .select("id, sender_id, content, created_at")
     .single();
-  // Seul motif de refus pour une personne de la discussion : plus aucun groupe en commun.
-  if (error?.code === "42501") return { error: (await getTranslations("errors"))("noCommonGroup") };
+  if (error?.code === "42501") {
+    const members = await (await supabase()).from("conversation_members").select("user_id").eq("conversation_id", conversationId).limit(2);
+    const alone = (members.data?.length ?? 0) < 2;
+    return { error: alone ? (await getTranslations("chat"))("aloneText") : (await getTranslations("errors"))("noCommonGroup") };
+  }
   if (error) return { error: await explain(error) };
   refresh();
   return { message: data };

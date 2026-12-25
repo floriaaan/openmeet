@@ -50,6 +50,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
           initial={messages}
           pageSize={PAGE_SIZE}
           locale={locale}
+          closed={conversation.members.length === 0 ? t("aloneText") : undefined}
           names={Object.fromEntries(conversation.members.map((person) => [person.id, person.full_name]))}
           labels={{
             message: t("message"), send: t("send"), older: t("older"), delete: t("delete"), deleted: t("deleted"), left: t("left"), offline: t("offline"),
