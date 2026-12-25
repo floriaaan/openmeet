@@ -2,12 +2,18 @@ import { expect, it } from "vitest";
 import { z } from "zod";
 import { keepValues, parseForm } from "@/lib/form";
 import { safePath } from "@/lib/safe-path";
+import { password } from "@/lib/schemas";
 
 it("ne garde que les adresses de ce site", () => {
   expect(safePath("/group/all?category=tech")).toBe("/group/all?category=tech");
-  for (const value of ["https://pirate.invalid", "//pirate.invalid", "/\\pirate.invalid", "/\tx", "javascript:alert(1)", null, 3]) {
+  for (const value of ["https://pirate.invalid", "//pirate.invalid", "/\\pirate.invalid", "/..//pirate.invalid/x", "/\tx", "javascript:alert(1)", null, 3]) {
     expect(safePath(value, "/fr")).toBe("/fr");
   }
+});
+
+it("compte la longueur d'un mot de passe comme le service de connexion, en octets", () => {
+  expect(password.safeParse("é".repeat(36)).success).toBe(true);
+  expect(password.safeParse("é".repeat(40)).success).toBe(false);
 });
 
 it("ne renvoie jamais un mot de passe dans la page", () => {
