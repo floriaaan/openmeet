@@ -5,7 +5,7 @@ const config: NextConfig = {
   output: "standalone",
   reactStrictMode: true,
   poweredByHeader: false,
-  outputFileTracingIncludes: { "/*": ["./posts/**/*"] },
+  outputFileTracingIncludes: { "/*": ["./posts/**/*", "./src/content/**/*"] },
 };
 
 export default createNextIntlPlugin("./src/i18n/request.ts")(config);

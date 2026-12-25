@@ -1,10 +1,25 @@
 import type { ReactNode } from "react";
+import { cn } from "@/lib/cn";
 
-export function PageShell({ title, children }: { title: ReactNode; children?: ReactNode }) {
+/** Page simple : un titre, puis le contenu. « narrow » pour les textes et les formulaires. */
+export function PageShell({
+  title,
+  intro,
+  narrow = false,
+  children,
+}: {
+  title: ReactNode;
+  intro?: ReactNode;
+  narrow?: boolean;
+  children?: ReactNode;
+}) {
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-10">
-      <h1 className="text-3xl font-extrabold">{title}</h1>
-      {children}
-    </main>
+    <div className="page-width py-8 md:py-12">
+      <div className={cn(narrow && "mx-auto max-w-2xl")}>
+        <h1 className="title-1">{title}</h1>
+        {intro && <p className="mt-4 max-w-2xl text-xl">{intro}</p>}
+        <div className="mt-8">{children}</div>
+      </div>
+    </div>
   );
 }

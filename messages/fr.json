@@ -1,6 +1,6 @@
 {
   "pages": {
-    "home": "Rencontrons le monde",
+    "home": "Sortez, vous êtes attendus.",
     "signIn": "Connectez-vous à votre compte",
     "register": "Créez votre compte",
     "blog": "Blog",
@@ -19,5 +19,45 @@
     "adminSettings": "Réglages",
     "adminThemes": "Thèmes",
     "notFound": "Cette page n'existe pas"
+  },
+  "nav": {
+    "main": "Menu principal",
+    "skip": "Aller au contenu",
+    "home": "Accueil",
+    "groups": "Groupes",
+    "events": "Événements",
+    "chat": "Discussions",
+    "blog": "Blog",
+    "signIn": "Se connecter"
+  },
+  "footer": {
+    "pitch": "OpenMeet aide à former des groupes et à se retrouver pour de vrai. C’est libre et gratuit.",
+    "blog": "Blog",
+    "privacy": "Confidentialité",
+    "source": "Code source",
+    "language": "Langue",
+    "theme": "Apparence",
+    "themeSystem": "Automatique",
+    "themeLight": "Clair",
+    "themeDark": "Sombre"
+  },
+  "home": {
+    "intro": "Des groupes ouverts près de chez vous, pour marcher, coder, lire ou jouer. OpenMeet est libre et gratuit.",
+    "searchLabel": "De quoi avez-vous envie ?",
+    "searchPlaceholder": "Randonnée, lecture, jeux…",
+    "search": "Rechercher",
+    "createGroup": "Créer un groupe",
+    "eventsTitle": "Choisissez une date",
+    "eventsText": "Chaque événement public est ouvert à qui veut venir.",
+    "chatTitle": "Faites connaissance avant d’y aller",
+    "chatText": "Écrivez aux personnes de vos groupes."
+  },
+  "blog": {
+    "intro": "Les nouvelles du projet.",
+    "by": "Par {author}"
+  },
+  "notFound": {
+    "text": "Le lien est peut-être ancien, ou la page privée.",
+    "back": "Revenir à l’accueil"
   }
 }

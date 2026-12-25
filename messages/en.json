@@ -1,6 +1,6 @@
 {
   "pages": {
-    "home": "Let's meet the world",
+    "home": "Step out, you’re expected.",
     "signIn": "Sign in to your account",
     "register": "Create your account",
     "blog": "Blog",
@@ -19,5 +19,45 @@
     "adminSettings": "Settings",
     "adminThemes": "Themes",
     "notFound": "This page does not exist"
+  },
+  "nav": {
+    "main": "Main menu",
+    "skip": "Skip to content",
+    "home": "Home",
+    "groups": "Groups",
+    "events": "Events",
+    "chat": "Chat",
+    "blog": "Blog",
+    "signIn": "Sign in"
+  },
+  "footer": {
+    "pitch": "OpenMeet helps people form groups and meet in person. It is free and open source.",
+    "blog": "Blog",
+    "privacy": "Privacy policy",
+    "source": "Source code",
+    "language": "Language",
+    "theme": "Appearance",
+    "themeSystem": "Automatic",
+    "themeLight": "Light",
+    "themeDark": "Dark"
+  },
+  "home": {
+    "intro": "Open groups near you, for walking, coding, reading or playing. OpenMeet is free and open source.",
+    "searchLabel": "What do you feel like doing?",
+    "searchPlaceholder": "Hiking, reading, games…",
+    "search": "Search",
+    "createGroup": "Start a group",
+    "eventsTitle": "Pick a date",
+    "eventsText": "Every public event is open to anyone who wants to come.",
+    "chatTitle": "Break the ice before you go",
+    "chatText": "Message the people in your groups."
+  },
+  "blog": {
+    "intro": "News about the project.",
+    "by": "By {author}"
+  },
+  "notFound": {
+    "text": "The link may be old, or the page may be private.",
+    "back": "Back to the home page"
   }
 }

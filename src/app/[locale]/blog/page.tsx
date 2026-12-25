@@ -1,7 +1,26 @@
-import { useTranslations } from "next-intl";
+import type { Metadata } from "next";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { PageShell } from "@/components/page-shell";
+import { Link } from "@/i18n/navigation";
+import { listPosts } from "@/lib/posts";
 
-export default function BlogPage() {
-  const t = useTranslations("pages");
-  return <PageShell title={t("blog")} />;
+export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getTranslations("pages"))("blog") });
+
+export default async function BlogPage() {
+  const [t, format, posts] = await Promise.all([getTranslations(), getFormatter(), listPosts()]);
+  return (
+    <PageShell title={t("pages.blog")} intro={t("blog.intro")}>
+      <ul className="grid gap-4 md:grid-cols-2">
+        {posts.map((post) => (
+          <li key={post.slug}>
+            <Link href={`/blog/${post.slug}`} className="flex h-full flex-col gap-2 bg-panel p-6 hover:opacity-85">
+              <span className="title-3">{post.title}</span>
+              <span className="text-lg">{post.description}</span>
+              <span className="mt-auto pt-4 text-muted">{format.dateTime(post.date, { dateStyle: "long" })}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </PageShell>
+  );
 }
