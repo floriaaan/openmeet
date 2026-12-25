@@ -1,0 +1,307 @@
+# OpenMeet complet. Un seul port est ouvert (HTTP_PORT), à placer derrière un proxy HTTPS.
+# Services en option : --profile studio (gestion de la base), --profile dev (faux serveur d'e-mails).
+name: openmeet
+
+x-base: &base
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+x-defaults: &defaults
+  <<: *base
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  app:
+    <<: *defaults
+    build: .
+    image: openmeet-app
+    mem_limit: 512m
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      gateway: { condition: service_healthy }
+    environment:
+      SITE_URL: ${SITE_URL:?Crée le fichier .env avec scripts/init-env.mjs}
+      SUPABASE_INTERNAL_URL: http://gateway:8000
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      APP_SECRET: ${APP_SECRET}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      TIME_ZONE: ${TIME_ZONE:-}
+      NOMINATIM_URL: ${NOMINATIM_URL:-}
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      OIDC_NAME: ${OIDC_NAME:-}
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+
+  gateway:
+    <<: *defaults
+    image: caddy:2-alpine
+    mem_limit: 128m
+    ports: ["${HTTP_PORT:-127.0.0.1:8080}:8080"]
+    volumes:
+      - ./docker/gateway:/etc/caddy:ro
+      - ./docker/emails:/srv/emails:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  db:
+    # Sans « no-new-privileges » : l'image change d'utilisateur au démarrage avec sudo.
+    <<: *base
+    image: supabase/postgres:17.6.1.136
+    mem_limit: 1g
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=fatal"]
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      JWT_EXP: 3600
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - db-config:/etc/postgresql-custom
+      - ./docker/db/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:ro
+      - ./docker/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+      - ./docker/db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  auth:
+    <<: *defaults
+    image: supabase/gotrue:v2.200.0
+    mem_limit: 128m
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: ${SITE_URL}/auth/v1
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_DB_MAX_POOL_SIZE: 10
+      GOTRUE_DB_MAX_IDLE_POOL_SIZE: 10
+      GOTRUE_DB_CONN_MAX_IDLE_TIME: 1s
+      GOTRUE_SITE_URL: ${SITE_URL}
+      GOTRUE_URI_ALLOW_LIST: ${SITE_URL}/**
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_JWT_ISSUER: ${SITE_URL}/auth/v1
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      GOTRUE_PASSWORD_MIN_LENGTH: 10
+      GOTRUE_MAILER_AUTOCONFIRM: ${EMAIL_AUTOCONFIRM:-true}
+      GOTRUE_SMTP_HOST: ${SMTP_HOST:-}
+      GOTRUE_SMTP_PORT: ${SMTP_PORT:-587}
+      GOTRUE_SMTP_USER: ${SMTP_USER:-}
+      GOTRUE_SMTP_PASS: ${SMTP_PASS:-}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_FROM:-no-reply@localhost}
+      GOTRUE_SMTP_SENDER_NAME: OpenMeet
+      # E-mails de compte par heure, pour tout le site : le réglage d'origine (30) bloquerait vite les inscriptions.
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: ${EMAIL_HOURLY_LIMIT:-300}
+      GOTRUE_MAILER_OTP_EXP: 3600
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://gateway:8000/emails/confirmation.html
+      GOTRUE_MAILER_TEMPLATES_RECOVERY: http://gateway:8000/emails/recovery.html
+      GOTRUE_MAILER_TEMPLATES_EMAIL_CHANGE: http://gateway:8000/emails/email_change.html
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: '{{ if eq .Data.locale "fr" }}Confirmez votre adresse{{ else }}Confirm your address{{ end }}'
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: '{{ if eq .Data.locale "fr" }}Votre nouveau mot de passe{{ else }}Your new password{{ end }}'
+      GOTRUE_MAILER_SUBJECTS_EMAIL_CHANGE: '{{ if eq .Data.locale "fr" }}Confirmez votre nouvelle adresse{{ else }}Confirm your new address{{ end }}'
+      # Connexions externes, proposées seulement si EMAIL_AUTOCONFIRM=false.
+      GOTRUE_EXTERNAL_GOOGLE_ENABLED: ${GOOGLE_ENABLED:-false}
+      GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOTRUE_EXTERNAL_GOOGLE_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI: ${SITE_URL}/auth/v1/callback
+      GOTRUE_EXTERNAL_FACEBOOK_ENABLED: ${FACEBOOK_ENABLED:-false}
+      GOTRUE_EXTERNAL_FACEBOOK_CLIENT_ID: ${FACEBOOK_CLIENT_ID:-}
+      GOTRUE_EXTERNAL_FACEBOOK_SECRET: ${FACEBOOK_CLIENT_SECRET:-}
+      GOTRUE_EXTERNAL_FACEBOOK_REDIRECT_URI: ${SITE_URL}/auth/v1/callback
+      GOTRUE_EXTERNAL_TWITTER_ENABLED: ${X_ENABLED:-false}
+      GOTRUE_EXTERNAL_TWITTER_CLIENT_ID: ${X_CLIENT_ID:-}
+      GOTRUE_EXTERNAL_TWITTER_SECRET: ${X_CLIENT_SECRET:-}
+      GOTRUE_EXTERNAL_TWITTER_REDIRECT_URI: ${SITE_URL}/auth/v1/callback
+      GOTRUE_EXTERNAL_AZURE_ENABLED: ${MICROSOFT_ENABLED:-false}
+      GOTRUE_EXTERNAL_AZURE_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+      GOTRUE_EXTERNAL_AZURE_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+      GOTRUE_EXTERNAL_AZURE_REDIRECT_URI: ${SITE_URL}/auth/v1/callback
+      GOTRUE_EXTERNAL_AZURE_URL: https://login.microsoftonline.com/${MICROSOFT_TENANT:-common}
+      GOTRUE_CUSTOM_OAUTH_ENABLED: "true"
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:9999/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  rest:
+    <<: *defaults
+    image: postgrest/postgrest:v14.18
+    mem_limit: 128m
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_EXTRA_SEARCH_PATH: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_MAX_ROWS: 1000
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+
+  realtime:
+    <<: *defaults
+    image: supabase/realtime:v2.190.20
+    mem_limit: 512m
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      PORT: 4000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: supabase_admin
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: postgres
+      DB_AFTER_CONNECT_QUERY: SET search_path TO _realtime
+      DB_ENC_KEY: ${REALTIME_ENC_KEY}
+      API_JWT_SECRET: ${JWT_SECRET}
+      METRICS_JWT_SECRET: ${JWT_SECRET}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      ERL_AFLAGS: -proto_dist inet_tcp
+      GEN_RPC_SOCKET_IP: 127.0.0.1
+      CLUSTER_STRATEGIES: ""
+      RLIMIT_NOFILE: "10000"
+      APP_NAME: realtime
+      SEED_SELF_HOST: "true"
+      RUN_JANITOR: "true"
+      DISABLE_HEALTHCHECK_LOGGING: "true"
+
+  storage:
+    <<: *defaults
+    image: supabase/storage-api:v1.112.8
+    mem_limit: 256m
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      ANON_KEY: ${ANON_KEY}
+      SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      FILE_SIZE_LIMIT: 5242880
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      GLOBAL_S3_BUCKET: openmeet
+      TENANT_ID: openmeet
+      REGION: local
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+    volumes: ["storage-data:/var/lib/storage"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:5000/status"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  meilisearch:
+    <<: *defaults
+    image: getmeili/meilisearch:v1.60.2
+    mem_limit: 512m
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
+      MEILI_NO_ANALYTICS: "true"
+      MEILI_MAX_INDEXING_MEMORY: 192MiB
+    volumes: ["search-data:/meili_data"]
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:7700/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  livekit:
+    <<: *defaults
+    image: livekit/livekit-server:v1.14.1
+    mem_limit: 512m
+    # Le son et l'image passent directement par ces deux ports : à ouvrir dans le pare-feu du serveur.
+    ports: ["7881:7881/tcp", "7882:7882/udp"]
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}"
+      LIVEKIT_CONFIG: |
+        port: 7880
+        rtc:
+          tcp_port: 7881
+          udp_port: 7882
+          use_external_ip: ${LIVEKIT_EXTERNAL_IP:-true}
+        room:
+          max_participants: 20
+          empty_timeout: 60
+        logging: { level: warn }
+
+  # S'exécute à chaque démarrage puis s'arrête : met la base à jour.
+  migrate:
+    image: supabase/postgres:17.6.1.136
+    restart: "no"
+    entrypoint: ["/bin/sh", "/migrate.sh"]
+    depends_on:
+      auth: { condition: service_healthy }
+      storage: { condition: service_healthy }
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: postgres
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+    volumes:
+      - ./docker/db/migrate.sh:/migrate.sh:ro
+      - ./supabase/migrations:/migrations:ro
+
+  studio:
+    <<: *defaults
+    profiles: [studio]
+    image: supabase/studio:2026.12.21-sha-0ceff90
+    mem_limit: 768m
+    # Donne tous les droits sur la base : accessible depuis le serveur seulement.
+    ports: ["127.0.0.1:3001:3000"]
+    environment:
+      HOSTNAME: 0.0.0.0
+      STUDIO_PG_META_URL: http://meta:8080
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      SUPABASE_URL: http://gateway:8000
+      SUPABASE_PUBLIC_URL: ${SITE_URL}
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      NEXT_PUBLIC_ENABLE_LOGS: "false"
+
+  meta:
+    <<: *defaults
+    profiles: [studio]
+    image: supabase/postgres-meta:v1.1.1
+    mem_limit: 256m
+    environment:
+      PG_META_PORT: 8080
+      PG_META_DB_HOST: db
+      PG_META_DB_PASSWORD: ${POSTGRES_PASSWORD}
+
+  mailpit:
+    <<: *defaults
+    profiles: [dev]
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:8025:8025"]
+
+volumes:
+  search-data:
+  db-data:
+  db-config:
+  storage-data:

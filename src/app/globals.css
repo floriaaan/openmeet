@@ -1,0 +1,133 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/*
+ * Couleurs d'origine : vert pour les groupes, violet pour les événements, jaune pour la discussion.
+ * light-dark(a, b) : a en mode clair, b en mode sombre. Le mode suit l'appareil, sauf choix explicite.
+ */
+:root {
+  color-scheme: light dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@theme {
+  --font-sans: var(--font-bricolage), system-ui, sans-serif;
+
+  --color-page: light-dark(#ffffff, #111318);
+  --color-panel: light-dark(#eef1f4, #23262e);
+  --color-ink: light-dark(#14171c, #f3f4f6);
+  --color-muted: light-dark(#4b5563, #b9bfc9);
+  --color-line: light-dark(#cbd1d8, #414754);
+  --color-field: light-dark(#6b7280, #9aa2ae);
+  --color-danger: light-dark(#b91c1c, #fca5a5);
+
+  /* Texte et liens colorés */
+  --color-group: light-dark(#15803d, #4ade80);
+  --color-event: light-dark(#7e22ce, #d8b4fe);
+  --color-chat: light-dark(#a16207, #facc15);
+
+  /* Aplats, identiques dans les deux modes */
+  --color-group-fill: #15803d;
+  --color-group-deep: #14532d;
+  --color-group-mid: #86dfa8;
+  --color-group-soft: #bbf7d0;
+  --color-group-ink: #052e16;
+  --color-event-fill: #7e22ce;
+  --color-event-deep: #4c1d95;
+  --color-event-mid: #c4a1f5;
+  --color-event-soft: #e9d5ff;
+  --color-event-pale: #f3e8ff;
+  --color-event-ink: #2e0854;
+  --color-chat-fill: #facc15;
+  --color-chat-soft: #fef3c7;
+  --color-chat-ink: #231a00;
+
+  /* Les affiches ont des angles droits. */
+  --radius-*: initial;
+}
+
+@layer base {
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--color-page);
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  dialog {
+    margin: auto;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility page-width {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
+@utility title-1 {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+}
+
+@utility title-2 {
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+}
+
+@utility title-3 {
+  font-size: 1.5rem;
+  line-height: 1.12;
+  font-weight: 800;
+}
+
+/* Menus de l'en-tête : l'attribut natif « popover » les ouvre et les ferme sans JavaScript. */
+@utility menu-panel {
+  position: fixed;
+  inset: 4.5rem max(1rem, calc((100vw - 82rem) / 2 + 3rem)) auto auto;
+  width: min(20rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 6rem);
+  overflow-y: auto;
+  background: var(--color-page);
+  color: var(--color-ink);
+  border: 2px solid var(--color-ink);
+}

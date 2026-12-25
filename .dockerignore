@@ -1,0 +1,13 @@
+.git
+.github
+.next
+.env*
+node_modules
+mise-a-niveau
+tests
+test-results
+playwright-report
+coverage
+docker
+supabase
+*.md

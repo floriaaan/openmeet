@@ -26,16 +26,15 @@ yarn-error.log*
 
 # local env files
 .env*
+!.env.example
 
 # vercel
 .vercel
 
-#firebase
-.firebase
-firestore.rules
-resources/firebase_admin.json
+# tests
+/test-results/
+/playwright-report/
 
-# pwa cache
-**/public/workbox-*.js
-**/public/sw.js
-**/public/fallback-*.js
+# typescript
+*.tsbuildinfo
+next-env.d.ts

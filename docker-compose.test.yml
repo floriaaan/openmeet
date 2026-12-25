@@ -1,0 +1,21 @@
+# Base jetable pour les tests : docker compose -p openmeet-test -f docker-compose.yml -f docker-compose.test.yml up
+# Ne jamais utiliser ce fichier en production : il ouvre l'accès interne à la base.
+services:
+  gateway:
+    ports: !override ["127.0.0.1:8001:8000", "127.0.0.1:8090:8080"]
+  auth:
+    environment:
+      GOTRUE_SMTP_HOST: mailpit
+      GOTRUE_SMTP_PORT: 1025
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: 1000
+  livekit:
+    ports: !override []
+    environment:
+      LIVEKIT_CONFIG: |
+        port: 7880
+        rtc: { tcp_port: 7881, udp_port: 7882, use_external_ip: false }
+  meilisearch:
+    ports: ["127.0.0.1:7700:7700"]
+  mailpit:
+    profiles: !reset []
+    ports: !override ["127.0.0.1:8025:8025", "127.0.0.1:1025:1025"]

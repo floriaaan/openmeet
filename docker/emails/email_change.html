@@ -1,0 +1,13 @@
+<!doctype html>
+<html><body style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#14171c;max-width:560px;margin:0 auto;padding:24px">
+<p style="font-size:20px;font-weight:bold">OpenMeet</p>
+{{ if eq .Data.locale "fr" }}
+<h1 style="font-size:24px;margin:0 0 12px">Confirmez votre nouvelle adresse</h1><p>Votre compte utilisera cette adresse : {{ .NewEmail }}.</p><p style="margin:24px 0"><a href="{{ .SiteURL }}/fr/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email_change" style="background:#14171c;color:#ffffff;padding:14px 22px;font-weight:bold;text-decoration:none">Confirmer la nouvelle adresse</a></p>
+<p>Un lien part à l’ancienne adresse et un autre à la nouvelle : ouvrez les deux pour terminer.</p>
+<p style="color:#4b5563">Si vous n’avez rien demandé, ignorez ce message.</p>
+{{ else }}
+<h1 style="font-size:24px;margin:0 0 12px">Confirm your new address</h1><p>Your account will use this address: {{ .NewEmail }}.</p><p style="margin:24px 0"><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email_change" style="background:#14171c;color:#ffffff;padding:14px 22px;font-weight:bold;text-decoration:none">Confirm the new address</a></p>
+<p>One link goes to the old address and another to the new one: open both to finish.</p>
+<p style="color:#4b5563">If you did not ask for this, ignore this message.</p>
+{{ end }}
+</body></html>
