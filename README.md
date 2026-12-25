@@ -31,7 +31,8 @@ docker compose up -d --build
 - Video calls need two more open ports in the firewall: `7881/tcp` and `7882/udp`. Sound and images go straight to them, without the reverse proxy. If the server is on a local network without a public address, set `LIVEKIT_EXTERNAL_IP=false` in `.env`.
 - Sign up with the address in `ADMIN_EMAIL`, then run `docker compose up -d` again: this account becomes the first admin. Do it before opening the site to others. Once there is an admin, this setting does nothing: manage admins in the site.
 - Sign-in with Google, Facebook, X, Microsoft or your own OpenID Connect server (Keycloak, Authentik) is set up in `.env`. The address to declare to each provider is `<SITE_URL>/auth/v1/callback`. These buttons only appear when `EMAIL_AUTOCONFIRM=false`: with unverified addresses, somebody could sign up with your address and share your account.
-- Back up the database with `docker compose exec db pg_dump -U postgres -h localhost postgres > backup.sql`, the `storage-data` volume and the `.env` file.
+- Back up with `sh scripts/backup.sh /path/to/folder`: accounts and content, files, and `.env`. The folder holds private data and keys: keep it safe, and on another machine.
+- Restore with `sh scripts/restore.sh /path/to/folder`. It **replaces all current data**. On a new server, first copy the `env` file of the backup to `.env` and run `docker compose up -d --build`.
 - Update with `git pull && docker compose up -d --build && docker compose restart gateway`. The database is migrated at startup, and the restart loads the new gateway rules.
 - `docker compose --profile studio up -d` starts a database console on `127.0.0.1:3001`. It has full access: never expose it.
 
