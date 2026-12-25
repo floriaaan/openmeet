@@ -499,5 +499,16 @@
     "denied": "The browser did not give access to this device.",
     "lost": "The call was cut off.",
     "failed": "The call could not start. Try again, or use another network."
+  },
+  "meetup": {
+    "title": "Copy from Meetup",
+    "eventUrl": "Meetup page of the event",
+    "groupUrl": "Meetup page of the group",
+    "hint": "Fills in the form below. Nothing is published before you check it.",
+    "import": "Fill in the form",
+    "done": "The form is filled in. Check it, and make sure you may reuse these texts.",
+    "badUrl": "This is not a public meetup.com address.",
+    "unavailable": "Meetup did not answer. Try again later, or fill in the form yourself.",
+    "notFound": "No event or group was found at this address."
   }
 }

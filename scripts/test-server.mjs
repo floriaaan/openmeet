@@ -23,6 +23,7 @@ Object.assign(process.env, {
   SMTP_PORT: "1025",
   MEILI_URL: "http://127.0.0.1:7700",
   NOMINATIM_URL: "http://127.0.0.1:3999",
+  MEETUP_ORIGIN: "http://127.0.0.1:3998",
 });
 
 // Faux service d'adresses : les tests ne dépendent pas d'un site extérieur.
@@ -31,6 +32,18 @@ createServer((request, response) => {
   const found = query.includes("introuvable") ? [] : [{ display_name: `${query}, Le Mans, France`, lat: "48.0061", lon: "0.1996" }];
   response.setHeader("content-type", "application/json").end(JSON.stringify(found));
 }).listen(3999, "127.0.0.1");
+// Faux Meetup : une page d'événement, une page de groupe, et une redirection vers un autre site.
+createServer((request, response) => {
+  const card = request.url.includes("/events/")
+    ? {
+        "@type": "Event", name: "Rando &amp; pique-nique", description: "On part du port.",
+        startDate: "2030-05-04T10:00:00+02:00", endDate: "2030-05-04T16:00:00+02:00",
+        location: { "@type": "Place", name: "Le port", address: { addressLocality: "Le Mans", addressCountry: "FR" }, geo: { latitude: 48, longitude: 0.2 } },
+      }
+    : { "@type": "Organization", name: "Marcheurs du dimanche", description: "Des balades faciles." };
+  if (request.url.startsWith("/piege")) return response.writeHead(302, { location: "http://127.0.0.1:8001/rest/v1/" }).end();
+  response.setHeader("content-type", "text/html").end(`<script type="application/ld+json">${JSON.stringify(card)}</script>`);
+}).listen(3998, "127.0.0.1");
 // Comme la passerelle en production : fichiers publics et messages en direct sur la même adresse que le site.
 const GATEWAY = 8090;
 const portOf = (url) => (/^\/(storage\/v1|realtime\/v1|livekit)\//.test(url) ? GATEWAY : 3002);

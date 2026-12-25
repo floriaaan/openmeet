@@ -499,5 +499,16 @@
     "denied": "Le navigateur n’a pas donné accès à cet appareil.",
     "lost": "L’appel a été coupé.",
     "failed": "L’appel n’a pas pu démarrer. Réessayez, ou changez de réseau."
+  },
+  "meetup": {
+    "title": "Reprendre depuis Meetup",
+    "eventUrl": "Page Meetup de l’événement",
+    "groupUrl": "Page Meetup du groupe",
+    "hint": "Remplit le formulaire ci-dessous. Rien n’est publié avant votre relecture.",
+    "import": "Remplir le formulaire",
+    "done": "Le formulaire est rempli. Relisez-le, et vérifiez que vous avez le droit de reprendre ces textes.",
+    "badUrl": "Ce n’est pas une adresse publique de meetup.com.",
+    "unavailable": "Meetup n’a pas répondu. Réessayez plus tard, ou remplissez le formulaire vous-même.",
+    "notFound": "Aucun événement ou groupe trouvé à cette adresse."
   }
 }

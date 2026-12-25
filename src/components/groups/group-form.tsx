@@ -27,16 +27,16 @@ export function CategoryField({ label, value }: { label: string; value?: string 
   );
 }
 
-export function GroupForm({ action, group }: { action: FormAction; group?: Group }) {
+export function GroupForm({ action, group, draft = group }: { action: FormAction; group?: Group; draft?: Partial<Group> }) {
   const t = useTranslations("group");
   const common = useTranslations("common");
   return (
     <ActionForm action={action} className="flex max-w-2xl flex-col gap-6">
-      <TextField label={t("name")} name="name" defaultValue={group?.name} maxLength={80} required />
-      <TextArea label={t("description")} name="description" defaultValue={group?.description} maxLength={5000} />
-      <CategoryField label={t("category")} value={group?.category_id} />
-      <TextField label={`${t("tags")} (${common("optional")})`} hint={t("tagsHint")} name="tags" defaultValue={group?.tags.join(", ")} maxLength={300} />
-      <PlaceField labels={usePlaceLabels()} label={group?.location_label} latitude={group?.latitude} longitude={group?.longitude} />
+      <TextField label={t("name")} name="name" defaultValue={draft?.name} maxLength={80} required />
+      <TextArea label={t("description")} name="description" defaultValue={draft?.description} maxLength={5000} />
+      <CategoryField label={t("category")} value={draft?.category_id} />
+      <TextField label={`${t("tags")} (${common("optional")})`} hint={t("tagsHint")} name="tags" defaultValue={draft?.tags?.join(", ")} maxLength={300} />
+      <PlaceField labels={usePlaceLabels()} label={draft?.location_label} latitude={draft?.latitude} longitude={draft?.longitude} />
       <CheckField
         label={t("private")}
         hint={group && !group.is_private ? `${t("privateHint")} ${t("privateWarning")}` : t("privateHint")}

@@ -17,6 +17,7 @@ const schema = z.object({
   MEILI_URL: z.url().default("http://meilisearch:7700"),
   MEILI_MASTER_KEY: z.string().min(16),
   NOMINATIM_URL: z.url().default("https://nominatim.openstreetmap.org"),
+  MEETUP_ORIGIN: z.url().default("https://www.meetup.com"),
   LIVEKIT_API_KEY: z.string().optional(),
   LIVEKIT_API_SECRET: z.string().optional(),
   OIDC_NAME: z.string().default("OpenID Connect"),
