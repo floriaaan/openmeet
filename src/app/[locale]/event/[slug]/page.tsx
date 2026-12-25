@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { setFavoriteEvent, setParticipation } from "@/app/actions/events";
 import { CategoryArt } from "@/components/category-art";
-import { pictureUrl } from "@/components/events/event-cards";
+import { eventPicture } from "@/components/events/event-cards";
 import { PeopleList, PersonLink } from "@/components/people";
 import { PlaceMap } from "@/components/place/place-map";
 import { ReportDialog } from "@/components/report-dialog";
@@ -45,7 +45,7 @@ export default async function EventPage({ params }: Props) {
   const show = (date: Date, options: DateTimeFormatOptions) => format.dateTime(date, { timeZone: event.time_zone, ...options });
   const sameDay = ends && show(ends, { dateStyle: "short" }) === show(starts, { dateStyle: "short" });
   const isOver = (ends ?? starts) < new Date();
-  const picture = pictureUrl(event);
+  const picture = eventPicture(event);
   const canEdit = mine?.isOrganizer || viewer?.isAdmin;
 
   return (
@@ -94,7 +94,7 @@ export default async function EventPage({ params }: Props) {
         </div>
         {picture ? (
           // eslint-disable-next-line @next/next/no-img-element -- droits vérifiés par notre propre adresse
-          <img src={picture} alt="" width={1200} height={600} className="h-full max-h-[36rem] w-full object-cover" />
+          <img {...picture} sizes="(min-width: 1024px) 50vw, 100vw" alt="" fetchPriority="high" width={1200} height={600} className="h-full max-h-[36rem] w-full object-cover" />
         ) : (
           <CategoryArt category={event.category_id as Category} className="h-40 self-end text-[#c084fc] lg:h-full lg:max-h-96" />
         )}

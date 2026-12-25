@@ -125,6 +125,8 @@ test("événement : création complète, participation, modification, suppressio
   const picture = await page.request.get(`/api/media${url.replace("event", "events")}/picture`);
   expect(picture.headers()["content-type"]).toBe("image/webp");
   expect((await picture.body()).includes("position-secrete")).toBe(false);
+  const small = await page.request.get(`/api/media${url.replace("event", "events")}/picture?small`);
+  expect((await sharp(await small.body()).metadata()).width).toBe(640);
   const document = await page.request.get(`/api/media${url.replace("event", "events")}/document`);
   expect(document.headers()["content-disposition"]).toContain("attachment");
   expect(await document.text()).toBe("%PDF-1.4 plan");

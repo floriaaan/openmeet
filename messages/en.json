@@ -228,7 +228,6 @@
     "organizer": "Organizer",
     "ownerRole": "Owner",
     "member": "Member",
-    "signInTitle": "Start your own group",
     "signInText": "You need an account to start a group. It takes a minute.",
     "mine": "The groups you organize and the ones you joined.",
     "organizing": "You organize",
@@ -286,7 +285,6 @@
     "organizedBy": "Organized by",
     "when": "When",
     "where": "Where",
-    "who": "Who",
     "until": "until {date}",
     "join": "I am going",
     "leave": "I am not going any more",
@@ -302,7 +300,6 @@
     "editTitle": "Edit {name}",
     "deleteTitle": "Delete the event",
     "deleteText": "The event and its list of participants are erased for good.",
-    "signInTitle": "Propose an event",
     "signInText": "You need an account and a group to propose an event.",
     "needGroup": "Events belong to a group. Start yours first."
   },

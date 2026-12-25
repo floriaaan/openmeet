@@ -22,6 +22,8 @@ export async function toWebp(file: File, width: number, height: number): Promise
   }
 }
 
+export const smaller = (picture: ArrayBuffer) => sharp(picture).resize(640).webp({ quality: 74 }).toBuffer();
+
 const SIGNATURES: [type: string, start: string][] = [
   ["application/pdf", "%PDF-"],
   ["image/png", "\x89PNG\r\n"],

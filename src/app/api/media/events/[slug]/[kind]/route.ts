@@ -1,9 +1,10 @@
+import { smaller } from "@/lib/server/files";
 import { serviceClient, supabase } from "@/lib/server/supabase";
 
 const MISSING = () => new Response(null, { status: 404 });
 
 /** Image ou document d'un événement. La base décide d'abord si la personne peut voir l'événement. */
-export async function GET(_: Request, { params }: { params: Promise<{ slug: string; kind: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ slug: string; kind: string }> }) {
   const { slug, kind } = await params;
   if (kind !== "picture" && kind !== "document") return MISSING();
   const { data: event } = await (await supabase())
@@ -15,10 +16,12 @@ export async function GET(_: Request, { params }: { params: Promise<{ slug: stri
   if (!path) return MISSING();
   const { data: file } = await serviceClient().storage.from("events").download(path);
   if (!file) return MISSING();
-  return new Response(file, {
+  const small = kind === "picture" && new URL(request.url).searchParams.has("small");
+  const body = small ? new Blob([new Uint8Array(await smaller(await file.arrayBuffer()))], { type: file.type }) : file;
+  return new Response(body, {
     headers: {
       "content-type": file.type,
-      "content-length": String(file.size),
+      "content-length": String(body.size),
       "cache-control": kind === "picture" ? "private, max-age=86400" : "private, no-store",
       "content-security-policy": "default-src 'none'; sandbox",
       ...(kind === "document" && {

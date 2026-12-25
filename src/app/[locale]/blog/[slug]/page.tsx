@@ -6,15 +6,20 @@ import { PageShell } from "@/components/page-shell";
 import { Prose } from "@/components/prose";
 import { findPost } from "@/lib/posts";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string; locale: string }> };
+
+const read = async (params: Props["params"]) => {
+  const { slug, locale } = await params;
+  return findPost(slug, locale);
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const post = await findPost((await params).slug);
+  const post = await read(params);
   return { title: post?.title, description: post?.description };
 }
 
 export default async function PostPage({ params }: Props) {
-  const post = await findPost((await params).slug);
+  const post = await read(params);
   if (!post) notFound();
   const [t, format] = await Promise.all([getTranslations("blog"), getFormatter()]);
   return (
@@ -22,7 +27,7 @@ export default async function PostPage({ params }: Props) {
       <p className="mb-8 text-muted">
         {format.dateTime(post.date, { dateStyle: "long" })}. {t("by", { author: post.author })}
       </p>
-      <Prose>
+      <Prose lang={post.lang}>
         {/* La page a déjà son grand titre : ceux de l'article descendent d'un niveau. */}
         <MDXRemote source={post.content} components={{ h1: "h2" }} />
       </Prose>

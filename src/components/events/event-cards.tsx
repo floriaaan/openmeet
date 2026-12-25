@@ -14,8 +14,12 @@ const TONES = [
   { box: "bg-event-mid text-event-ink", art: "text-[#6b21a8]" },
 ];
 
-export const pictureUrl = (event: Pick<EventCard, "slug" | "picture_path">) =>
-  event.picture_path && `/api/media/events/${event.slug}/picture?v=${event.picture_path.slice(-13, -5)}`;
+/** Deux tailles : le navigateur prend la plus petite qui suffit à son écran. */
+export function eventPicture(event: Pick<EventCard, "slug" | "picture_path">) {
+  if (!event.picture_path) return null;
+  const src = `/api/media/events/${event.slug}/picture?v=${event.picture_path.slice(-13, -5)}`;
+  return { src, srcSet: `${src}&small 640w, ${src} 1200w` };
+}
 
 /** Grande affiche : la date d'abord. */
 export async function EventPoster({ event, index }: { event: EventCard; index: number }) {
@@ -23,7 +27,7 @@ export async function EventPoster({ event, index }: { event: EventCard; index: n
   const tone = TONES[index % TONES.length]!;
   const date = new Date(event.starts_at);
   const options = { timeZone: event.time_zone };
-  const picture = pictureUrl(event);
+  const picture = eventPicture(event);
   return (
     <Link href={`/event/${event.slug}`} className={cn("flex h-full min-h-[25rem] flex-col hover:opacity-90", tone.box)}>
       <span className="flex items-start justify-between gap-3 px-5 pt-4">
@@ -50,7 +54,7 @@ export async function EventPoster({ event, index }: { event: EventCard; index: n
       <span className="mt-auto block">
         {picture ? (
           // eslint-disable-next-line @next/next/no-img-element -- droits vérifiés par notre propre adresse
-          <img src={picture} alt="" loading="lazy" width={600} height={300} className="h-40 w-full object-cover" />
+          <img {...picture} sizes="(min-width: 1024px) 25rem, 100vw" alt="" loading="lazy" width={600} height={300} className="h-40 w-full object-cover" />
         ) : (
           <CategoryArt category={event.category_id as Category} className={tone.art} />
         )}

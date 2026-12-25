@@ -228,7 +228,6 @@
     "organizer": "Organisateur",
     "ownerRole": "Propriétaire",
     "member": "Membre",
-    "signInTitle": "Créez votre groupe",
     "signInText": "Il faut un compte pour créer un groupe. Cela prend une minute.",
     "mine": "Les groupes que vous animez et ceux que vous avez rejoints.",
     "organizing": "Vous animez",
@@ -286,7 +285,6 @@
     "organizedBy": "Proposé par",
     "when": "Quand",
     "where": "Où",
-    "who": "Qui",
     "until": "jusqu’à {date}",
     "join": "Je participe",
     "leave": "Je ne participe plus",
@@ -302,7 +300,6 @@
     "editTitle": "Modifier {name}",
     "deleteTitle": "Supprimer l’événement",
     "deleteText": "L’événement et sa liste de participants sont effacés pour de bon.",
-    "signInTitle": "Proposez un événement",
     "signInText": "Il faut un compte et un groupe pour proposer un événement.",
     "needGroup": "Un événement appartient à un groupe. Créez d’abord le vôtre."
   },
