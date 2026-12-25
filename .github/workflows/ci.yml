@@ -27,6 +27,13 @@ jobs:
       - run: yarn install --frozen-lockfile
       - run: yarn typecheck
       - run: yarn lint
+      - name: No serious vulnerability in production dependencies
+        run: |
+          status=0; yarn audit --groups dependencies --level high || status=$?
+          # Yarn additionne 8 pour une faille élevée et 16 pour une critique.
+          [ $((status & 24)) -eq 0 ]
+      - name: No secret in the code
+        run: "! git grep -nE 'BEGIN [A-Z ]*PRIVATE KEY|AIza[0-9A-Za-z_-]{35}|gh[pousr]_[0-9A-Za-z]{36}|eyJ[0-9A-Za-z_-]{20,}\\.eyJ'"
 
   tests:
     runs-on: ubuntu-latest

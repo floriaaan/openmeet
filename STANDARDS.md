@@ -35,6 +35,23 @@ Mobile simulé (Pixel 5, 1,6 Mbit/s, latence de 150 ms, processeur ralenti 4 foi
 | P4 | Requêtes à la base par page | une ou plusieurs par carte | nombre fixe, quel que soit le volume |
 | P5 | Durée du build (4 cœurs, hors installation) | 45,9 s | 45 s au plus |
 
+## Refaire les vérifications
+
+Avec la base jetable du README (`openmeet-test`), et `scripts/demo-data.sql` pour les mesures de vitesse.
+
+| | Commande |
+|---|---|
+| Q1, Q4 | `yarn build && npx playwright test` |
+| Q2 | `yarn typecheck && yarn lint` |
+| Q5 | `npx jscpd@4 src scripts --min-tokens 50 --ignore "**/database.types.ts"` |
+| S1, S3, S4 | `yarn test`, puis les tests Playwright |
+| S2 | `yarn audit --groups dependencies` |
+| S5 | `git grep -nE "BEGIN [A-Z ]*PRIVATE KEY\|AIza[0-9A-Za-z_-]{35}\|gh[pousr]_[0-9A-Za-z]{36}\|eyJ[0-9A-Za-z_-]{20,}\.eyJ"` ne trouve rien |
+| P1 à P3 | `node scripts/test-server.mjs`, puis `node scripts/measure.mjs http://localhost:3000 / /group/all` |
+| P5 | `rm -rf .next && time yarn build` |
+
+Q6 et P4 ont été mesurés à la main : aucun outil de couverture ni compteur de requêtes n'est installé dans le projet.
+
 ## Ce qui ne bouge pas
 
 - Les adresses des pages, sans préfixe en anglais et sous `/fr` en français.
