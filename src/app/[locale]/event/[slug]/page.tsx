@@ -16,11 +16,12 @@ import { Icon } from "@/components/ui/icon";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { getPathname, Link } from "@/i18n/navigation";
 import type { Category } from "@/lib/categories";
+import { readFilters, type SearchParams } from "@/lib/params";
 import { callAccess } from "@/lib/server/call";
 import { getEvent, listParticipants, myPlaceAt } from "@/lib/server/queries";
 import { getViewer } from "@/lib/server/viewer";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { searchParams: SearchParams; params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const event = await getEvent((await params).slug);
@@ -28,8 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: event.name, description: event.description.slice(0, 160), ...(event.is_private && { robots: "noindex" }) };
 }
 
-export default async function EventPage({ params }: Props) {
-  const event = await getEvent((await params).slug);
+export default async function EventPage({ params, searchParams }: Props) {
+  const [event, { all }] = [await getEvent((await params).slug), await readFilters(searchParams)];
   if (!event) notFound();
   const viewer = await getViewer();
   const [t, call, categories, place, format, locale, mine, participants] = await Promise.all([
@@ -40,7 +41,7 @@ export default async function EventPage({ params }: Props) {
     getFormatter(),
     getLocale(),
     viewer && myPlaceAt(event.id, event.group_id, viewer.id),
-    viewer && listParticipants(event.id),
+    viewer && listParticipants(event.id, all ? 500 : 48),
   ]);
   const starts = new Date(event.starts_at);
   const ends = event.ends_at ? new Date(event.ends_at) : null;
@@ -124,6 +125,9 @@ export default async function EventPage({ params }: Props) {
           )}
           <Block title={`${t("participantsTitle")} (${event.participant_count})`}>
             {participants ? <PeopleList people={participants} /> : <p>{t("participantsHidden")}</p>}
+            {participants && !all && event.participant_count > participants.length && (
+              <Link href={{ pathname: `/event/${event.slug}`, query: { all: "1" } }} scroll={false} className={`${linkClass} mt-4`}>{t("showEveryone")}</Link>
+            )}
           </Block>
         </div>
         <div className="flex min-w-0 flex-col gap-10">

@@ -18,7 +18,7 @@ const SECTIONS = [
 export async function Header() {
   const [t, viewer] = await Promise.all([getTranslations("nav"), getViewer()]);
   return (
-    <header className="page-width flex items-center gap-x-8 py-3">
+    <header className="page-width flex items-center gap-x-2 py-3 sm:gap-x-8">
       <Logo />
       <nav aria-label={t("main")} className="hidden flex-1 gap-6 md:flex">
         {SECTIONS.map(({ key, href, section }) => (

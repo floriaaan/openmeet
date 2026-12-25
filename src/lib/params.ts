@@ -12,6 +12,7 @@ const schema = z.object({
   week: z.string().refine(isDayKey).optional().catch(undefined),
   group: z.string().max(200).optional().catch(undefined),
   meetup: z.string().trim().max(300).optional().catch(undefined),
+  all: z.literal("1").optional().catch(undefined),
   q: z.string().trim().max(100).catch(""),
 });
 

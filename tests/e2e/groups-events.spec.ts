@@ -1,3 +1,4 @@
+import { addEvents } from "./data";
 import sharp from "sharp";
 import { createEvent, createGroup, expect, expectAccessible, inDays, test } from "./fixtures";
 
@@ -222,4 +223,20 @@ test("signaler un groupe", async ({ signedUp }) => {
   await reporter.getByLabel("What is wrong?").selectOption("fraud");
   await reporter.getByRole("button", { name: "Send the report" }).click();
   await expect(reporter.getByText("An administrator will look at it.")).toBeVisible();
+});
+
+test("un groupe chargé montre tout, et l'écran le plus étroit suffit", async ({ signedUp }) => {
+  const owner = await signedUp("Nora");
+  const url = await createGroup(owner, unique("Chargé"));
+  await addEvents(url.split("/").pop()!, 14);
+  await owner.setViewportSize({ width: 320, height: 640 });
+  for (const address of [url, "/", "/chat", "/profile/settings", "/fr/agenda"]) {
+    await owner.goto(address);
+    expect(await owner.evaluate(() => document.documentElement.scrollWidth), address).toBeLessThanOrEqual(320);
+  }
+  await owner.goto(url);
+  await expect(owner.getByText("Sortie 12", { exact: true })).toBeVisible();
+  await expect(owner.getByText("Sortie 14", { exact: true })).toHaveCount(0);
+  await owner.getByRole("link", { name: "Show all" }).click();
+  await expect(owner.getByText("Sortie 14", { exact: true })).toBeVisible();
 });

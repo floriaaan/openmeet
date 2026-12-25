@@ -8,18 +8,19 @@ import { PageShell } from "@/components/page-shell";
 import { PeopleList, PersonLink } from "@/components/people";
 import { ReportDialog } from "@/components/report-dialog";
 import { ActionForm } from "@/components/ui/action-form";
-import { ButtonLink } from "@/components/ui/button";
+import { ButtonLink, linkClass } from "@/components/ui/button";
 import { ConfirmDelete } from "@/components/ui/confirm-delete";
 import { FavoriteButton } from "@/components/ui/favorite-button";
 import { Icon } from "@/components/ui/icon";
 import { Notice } from "@/components/ui/notice";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { getPathname } from "@/i18n/navigation";
+import { getPathname, Link } from "@/i18n/navigation";
 import type { Category } from "@/lib/categories";
+import { readFilters, type SearchParams } from "@/lib/params";
 import { getGroup, getTeaser, listEvents, listMembers, myPlaceIn, type Group } from "@/lib/server/queries";
 import { getViewer } from "@/lib/server/viewer";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { searchParams: SearchParams; params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -28,8 +29,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: group.name, description: group.description.slice(0, 160), ...(group.is_private && { robots: "noindex" }) };
 }
 
-export default async function GroupPage({ params }: Props) {
-  const { slug } = await params;
+/** Au-delà, la page deviendrait trop lourde pour un téléphone. */
+const ALL = 500;
+
+export default async function GroupPage({ params, searchParams }: Props) {
+  const [{ slug }, { all }] = await Promise.all([params, readFilters(searchParams)]);
   const group = await getGroup(slug);
   if (!group) return <PrivateGroup slug={slug} />;
 
@@ -40,10 +44,11 @@ export default async function GroupPage({ params }: Props) {
     getTranslations("categories"),
     getFormatter(),
     viewer && myPlaceIn(group.id, viewer.id),
-    listEvents({ groupId: group.id, from: now, size: 12 }),
-    listEvents({ groupId: group.id, to: now, past: true, size: 6 }),
-    viewer && listMembers(group.id),
+    listEvents({ groupId: group.id, from: now, size: all ? ALL : 12 }),
+    listEvents({ groupId: group.id, to: now, past: true, size: all ? ALL : 6 }),
+    viewer && listMembers(group.id, { size: all ? ALL : 48 }),
   ]);
+  const showAll = <Link href={{ pathname: `/group/${group.slug}`, query: { all: "1" } }} scroll={false} className={`${linkClass} mt-4`}>{t("showAll")}</Link>;
   return (
     <div className="page-width pb-12">
       <section className="grid bg-group-fill text-white lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
@@ -84,6 +89,7 @@ export default async function GroupPage({ params }: Props) {
                 </li>
               ))}
             </ul>
+            {!all && upcoming.hasMore && showAll}
           </section>
           {past.items.length > 0 && (
             <section className="mt-10">
@@ -91,6 +97,7 @@ export default async function GroupPage({ params }: Props) {
               {past.items.map((event) => (
                 <EventRow key={event.id} event={event} withDate />
               ))}
+              {!all && past.hasMore && showAll}
             </section>
           )}
         </div>
@@ -111,7 +118,10 @@ export default async function GroupPage({ params }: Props) {
           <section>
             <h2 className="title-3 mb-3">{t("membersTitle")}</h2>
             {members ? (
-              <PeopleList people={members.items.map(({ person, role }) => ({ ...person, note: role === "organizer" ? t("organizer") : undefined }))} />
+              <>
+                <PeopleList people={members.items.map(({ person, role }) => ({ ...person, note: role === "organizer" ? t("organizer") : undefined }))} />
+                {!all && members.hasMore && showAll}
+              </>
             ) : (
               <p>{t("membersHidden")}</p>
             )}
