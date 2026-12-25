@@ -39,3 +39,7 @@ resources/firebase_admin.json
 **/public/workbox-*.js
 **/public/sw.js
 **/public/fallback-*.js
+
+# tests
+/test-results/
+/playwright-report/
