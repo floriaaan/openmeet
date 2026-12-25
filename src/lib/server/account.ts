@@ -25,6 +25,13 @@ export async function checkPassword(account: { id: string; email: string; hasPas
   return !error;
 }
 
+/** Vrai dans l'heure qui suit l'ouverture d'un lien reçu par e-mail : seul cas où l'ancien mot de passe n'est pas demandé. */
+export async function cameFromEmail(): Promise<boolean> {
+  const { data } = await (await supabase()).auth.getClaims();
+  const since = Date.now() / 1000 - 3600;
+  return (data?.claims.amr ?? []).some((entry) => typeof entry === "object" && entry.method === "otp" && entry.timestamp > since);
+}
+
 type Remove = () => PromiseLike<{ error: { code?: string; message: string } | null }>;
 
 /** Efface un compte, puis ses fichiers et ceux des événements disparus avec lui. */

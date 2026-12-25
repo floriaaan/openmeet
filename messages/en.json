@@ -109,7 +109,8 @@
     "confirmReset": "Continue",
     "newPasswordTitle": "Your new password",
     "newPassword": "New password",
-    "saveNewPassword": "Save the password"
+    "saveNewPassword": "Save the password",
+    "otherLink": "One link done. Now open the other one: we sent one to your old address and one to the new address."
   },
   "errors": {
     "form": "Some answers need to be corrected.",
@@ -391,7 +392,7 @@
     "newEmail": "New e-mail address",
     "currentEmail": "Your address is {email}.",
     "changeEmail": "Change my address",
-    "emailSent": "Open the link we just sent to confirm the change.",
+    "emailSent": "We sent a link to your old address and one to the new address. Open both to confirm the change.",
     "currentPassword": "Current password",
     "changePassword": "Change my password",
     "passwordChanged": "Your password is changed. Your other devices are signed out.",

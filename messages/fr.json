@@ -109,7 +109,8 @@
     "confirmReset": "Continuer",
     "newPasswordTitle": "Votre nouveau mot de passe",
     "newPassword": "Nouveau mot de passe",
-    "saveNewPassword": "Enregistrer le mot de passe"
+    "saveNewPassword": "Enregistrer le mot de passe",
+    "otherLink": "Premier lien validé. Ouvrez maintenant l’autre : un lien est parti à votre ancienne adresse, un autre à la nouvelle."
   },
   "errors": {
     "form": "Certaines réponses sont à corriger.",
@@ -391,7 +392,7 @@
     "newEmail": "Nouvelle adresse e-mail",
     "currentEmail": "Votre adresse est {email}.",
     "changeEmail": "Changer mon adresse",
-    "emailSent": "Ouvrez le lien que nous venons d’envoyer pour confirmer le changement.",
+    "emailSent": "Un lien est parti à votre ancienne adresse et un autre à la nouvelle. Ouvrez les deux pour confirmer le changement.",
     "currentPassword": "Mot de passe actuel",
     "changePassword": "Changer mon mot de passe",
     "passwordChanged": "Votre mot de passe est changé. Vos autres appareils sont déconnectés.",

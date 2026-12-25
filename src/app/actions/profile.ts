@@ -50,7 +50,10 @@ export async function changeEmail(_: FormState, form: FormData): Promise<FormSta
     return { error: t("form"), fields: { current_password: t("wrongPassword") }, values: keepValues(form) };
   }
   const { data: updated, error } = await (await supabase()).auth.updateUser({ email: data.email });
-  if (error) return { error: t(error.code === "email_exists" ? "emailTaken" : "unexpected"), values: keepValues(form) };
+  if (error) {
+    const known = { email_exists: "emailTaken", over_email_send_rate_limit: "tooMany" } as const;
+    return { error: t(known[error.code as keyof typeof known] ?? "unexpected"), values: keepValues(form) };
+  }
   refresh();
   const changed = updated.user.email === data.email;
   return { ok: changed ? (await getTranslations("common"))("saved") : (await getTranslations("profile"))("emailSent") };

@@ -75,6 +75,12 @@ test("mot de passe oublié : lien reçu par e-mail, nouveau mot de passe", async
   await expect(page.getByText("Ce lien a expiré")).toBeVisible();
 });
 
+test("une session ouverte ne suffit pas pour changer le mot de passe sans l'ancien", async ({ signedUp }) => {
+  const page = await signedUp("Sacha");
+  await page.goto("/auth/new-password");
+  await expect(page).toHaveURL("/auth/forgot");
+});
+
 test("les essais répétés sont bloqués", async ({ page }) => {
   await page.goto("/auth");
   const email = uniqueEmail();

@@ -6,6 +6,7 @@ import { getPathname, redirect } from "@/i18n/navigation";
 import { keepValues, parseForm, type FormState } from "@/lib/form";
 import { safePath } from "@/lib/safe-path";
 import { forgotSchema, newPasswordSchema, signInSchema, signUpSchema } from "@/lib/schemas";
+import { cameFromEmail } from "@/lib/server/account";
 import { visitorIp, withinLimit } from "@/lib/server/rate-limit";
 import { supabase } from "@/lib/server/supabase";
 
@@ -42,9 +43,10 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
     options: { data: { full_name: data.full_name, locale } },
   });
   if (error) {
-    const taken = error.code === "user_already_exists";
-    if (!taken) console.error("Inscription refusée :", error.code);
-    return { error: t(taken ? "emailTaken" : "unexpected"), values: keepValues(form) };
+    const known = { user_already_exists: "emailTaken", over_email_send_rate_limit: "tooMany" } as const;
+    const key = known[error.code as keyof typeof known];
+    if (key !== "emailTaken") console.error("Inscription refusée :", error.code);
+    return { error: t(key ?? "unexpected"), values: keepValues(form) };
   }
   if (!created.session) return { ok: (await getTranslations("auth"))("checkInbox") };
   return redirectTo(safePath(form.get("next"), getPathname({ href: "/", locale })));
@@ -71,8 +73,10 @@ const LINK_TYPES = ["recovery", "email_change", "email"] as const;
 export async function confirmEmailLink(_: FormState, form: FormData): Promise<FormState> {
   const [t, locale] = await Promise.all([getTranslations("errors"), getLocale()]);
   const type = LINK_TYPES.find((value) => value === form.get("type")) ?? "email";
-  const { error } = await (await supabase()).auth.verifyOtp({ type, token_hash: String(form.get("token_hash")) });
+  const { data, error } = await (await supabase()).auth.verifyOtp({ type, token_hash: String(form.get("token_hash")) });
   if (error) return { error: t("linkExpired") };
+  // Un changement d'adresse demande deux clics : un depuis l'ancienne adresse, un depuis la nouvelle.
+  if (type === "email_change" && !data.session) return { ok: (await getTranslations("auth"))("otherLink") };
   return redirect({ href: type === "recovery" ? "/auth/new-password" : "/", locale });
 }
 
@@ -80,6 +84,7 @@ export async function setNewPassword(_: FormState, form: FormData): Promise<Form
   const [t, locale] = await Promise.all([getTranslations("errors"), getLocale()]);
   const { data, state } = parseForm(newPasswordSchema, form, t);
   if (state) return state;
+  if (!(await cameFromEmail())) return { error: t("linkExpired") };
   const { auth } = await supabase();
   const { error } = await auth.updateUser({ password: data.password });
   if (error) return { error: t(error.code === "same_password" ? "samePassword" : "unexpected") };
